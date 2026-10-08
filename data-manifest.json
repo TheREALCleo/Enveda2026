@@ -1,0 +1,243 @@
+{
+  "competition": "enveda-CASMI26-molecule-id-mass-spectra",
+  "inspected_at_utc": "2026-09-29T07:27:36.370986+00:00",
+  "scope": "Downloaded public files; test is a placeholder, not the hidden test set.",
+  "versions": {
+    "kagglehub": "1.0.2",
+    "pyarrow": "25.0.1"
+  },
+  "files": {
+    "train.parquet": {
+      "bytes": 3033286496,
+      "sha256": "9423f90ec08b941a9646b535bf0606183e86ff0c5a297978f5a70693d41bcd98",
+      "rows": 2539608,
+      "column_count": 18,
+      "schema": [
+        {
+          "name": "ingest_lib",
+          "type": "string",
+          "nullable": true
+        },
+        {
+          "name": "normalized_smiles",
+          "type": "string",
+          "nullable": true
+        },
+        {
+          "name": "inchikey",
+          "type": "string",
+          "nullable": true
+        },
+        {
+          "name": "inchikey14",
+          "type": "string",
+          "nullable": true
+        },
+        {
+          "name": "molecular_formula",
+          "type": "string",
+          "nullable": true
+        },
+        {
+          "name": "ionization_mode",
+          "type": "string",
+          "nullable": true
+        },
+        {
+          "name": "instrument_type",
+          "type": "string",
+          "nullable": true
+        },
+        {
+          "name": "adduct",
+          "type": "string",
+          "nullable": true
+        },
+        {
+          "name": "adduct_orig",
+          "type": "string",
+          "nullable": true
+        },
+        {
+          "name": "precursor_mz",
+          "type": "double",
+          "nullable": true
+        },
+        {
+          "name": "precursor_error_ppm",
+          "type": "double",
+          "nullable": true
+        },
+        {
+          "name": "ms2_mzs",
+          "type": "list<element: double>",
+          "nullable": true
+        },
+        {
+          "name": "ms2_normalized_intensities",
+          "type": "list<element: double>",
+          "nullable": true
+        },
+        {
+          "name": "num_peaks",
+          "type": "int64",
+          "nullable": true
+        },
+        {
+          "name": "base_peak_intensity",
+          "type": "double",
+          "nullable": true
+        },
+        {
+          "name": "collision_energy_ev",
+          "type": "list<element: double>",
+          "nullable": true
+        },
+        {
+          "name": "collision_energy_orig",
+          "type": "string",
+          "nullable": true
+        },
+        {
+          "name": "collision_energy_orig_units",
+          "type": "string",
+          "nullable": true
+        }
+      ],
+      "unique_nonnull_stored_inchikey14": 275810,
+      "structure_count_note": "Stored keys only; no metric tautomer canonicalization performed.",
+      "libraries": {
+        "drug_plus": {
+          "spectra": 2545,
+          "unique_nonnull_stored_inchikey14": 2539
+        },
+        "enveda-180": {
+          "spectra": 1153785,
+          "unique_nonnull_stored_inchikey14": 182941
+        },
+        "enveda-np-examples": {
+          "spectra": 1184,
+          "unique_nonnull_stored_inchikey14": 250
+        },
+        "gnps": {
+          "spectra": 220849,
+          "unique_nonnull_stored_inchikey14": 45750
+        },
+        "masaryk": {
+          "spectra": 652,
+          "unique_nonnull_stored_inchikey14": 416
+        },
+        "massbank": {
+          "spectra": 101727,
+          "unique_nonnull_stored_inchikey14": 9180
+        },
+        "mona": {
+          "spectra": 92416,
+          "unique_nonnull_stored_inchikey14": 11681
+        },
+        "msdial": {
+          "spectra": 40765,
+          "unique_nonnull_stored_inchikey14": 9127
+        },
+        "pluskal_ms2": {
+          "spectra": 527581,
+          "unique_nonnull_stored_inchikey14": 46821
+        },
+        "riken": {
+          "spectra": 347171,
+          "unique_nonnull_stored_inchikey14": 15892
+        },
+        "spectraverse": {
+          "spectra": 50933,
+          "unique_nonnull_stored_inchikey14": 9631
+        }
+      }
+    },
+    "test.parquet": {
+      "bytes": 4848729,
+      "sha256": "2fa29c4aa06e93b48e0cd6619fd2de3f4e956f0019d242141678b7287f2b43e0",
+      "rows": 1213,
+      "column_count": 12,
+      "schema": [
+        {
+          "name": "molecule_id",
+          "type": "large_string",
+          "nullable": true
+        },
+        {
+          "name": "spectrum_id",
+          "type": "large_string",
+          "nullable": true
+        },
+        {
+          "name": "ms2_mzs",
+          "type": "list<element: double>",
+          "nullable": true
+        },
+        {
+          "name": "ms2_normalized_intensities",
+          "type": "list<element: double>",
+          "nullable": true
+        },
+        {
+          "name": "base_peak_intensity",
+          "type": "double",
+          "nullable": true
+        },
+        {
+          "name": "adduct",
+          "type": "large_string",
+          "nullable": true
+        },
+        {
+          "name": "ionization_mode",
+          "type": "large_string",
+          "nullable": true
+        },
+        {
+          "name": "instrument_type",
+          "type": "large_string",
+          "nullable": true
+        },
+        {
+          "name": "precursor_mz",
+          "type": "double",
+          "nullable": true
+        },
+        {
+          "name": "collision_energy_orig",
+          "type": "large_string",
+          "nullable": true
+        },
+        {
+          "name": "collision_energy_ev",
+          "type": "list<element: double>",
+          "nullable": true
+        },
+        {
+          "name": "collision_energy_orig_units",
+          "type": "large_string",
+          "nullable": true
+        }
+      ],
+      "unique_molecule_ids": 400,
+      "molecule_ids_nonnull": true,
+      "spectrum_ids_unique": true,
+      "peak_arrays_aligned": true,
+      "note": "Integrity checks only; do not use this placeholder to infer hidden-test properties."
+    },
+    "sample_submission.csv": {
+      "bytes": 43619,
+      "sha256": "34c45718efeb03b9d130c7f1ed5a1a72f92c8818479a49d5feef08b5a9f18e04",
+      "rows": 400,
+      "columns": [
+        "molecule_id",
+        "smiles"
+      ],
+      "molecule_ids_unique": true,
+      "ids_match_visible_test": true,
+      "required_fields_nonempty": true,
+      "max_candidates": 25
+    }
+  }
+}
