@@ -1,0 +1,112 @@
+{
+  "[M+H]+": {
+    "offset_ppm": 2.112,
+    "mad_ppm": 0.6,
+    "offset_mda": 0.7001,
+    "mad_mda": 0.202,
+    "p05_ppm": -0.42,
+    "p95_ppm": 3.96,
+    "n": 351,
+    "n_spectra": 1111,
+    "reliable": true
+  },
+  "[M+NH4]+": {
+    "offset_ppm": 1.084,
+    "mad_ppm": 0.917,
+    "offset_mda": 0.5544,
+    "mad_mda": 0.4519,
+    "p05_ppm": -0.68,
+    "p95_ppm": 3.19,
+    "n": 33,
+    "n_spectra": 90,
+    "reliable": true
+  },
+  "[M-H2O+H]+": {
+    "offset_ppm": 2.363,
+    "mad_ppm": 0.812,
+    "offset_mda": 0.595,
+    "mad_mda": 0.145,
+    "p05_ppm": -3.16,
+    "p95_ppm": 4.39,
+    "n": 17,
+    "n_spectra": 19,
+    "reliable": false
+  },
+  "[M-2H2O+H]+": {
+    "offset_ppm": 2.192,
+    "mad_ppm": 1.119,
+    "offset_mda": 0.6112,
+    "mad_mda": 0.1919,
+    "p05_ppm": 0.97,
+    "p95_ppm": 4.06,
+    "n": 6,
+    "n_spectra": 7,
+    "reliable": false
+  },
+  "[M+Na]+": {
+    "offset_ppm": 1.551,
+    "mad_ppm": 0.687,
+    "offset_mda": 0.609,
+    "mad_mda": 0.2346,
+    "p05_ppm": -0.61,
+    "p95_ppm": 3.9,
+    "n": 65,
+    "n_spectra": 89,
+    "reliable": true
+  },
+  "[M+K]+": {
+    "offset_ppm": 0.69,
+    "mad_ppm": 1.227,
+    "offset_mda": 0.3453,
+    "mad_mda": 0.5469,
+    "p05_ppm": -3.22,
+    "p95_ppm": 8.35,
+    "n": 16,
+    "n_spectra": 19,
+    "reliable": false
+  },
+  "[M-H]-": {
+    "offset_ppm": 0.606,
+    "mad_ppm": 0.757,
+    "offset_mda": 0.2016,
+    "mad_mda": 0.2627,
+    "p05_ppm": -1.69,
+    "p95_ppm": 2.19,
+    "n": 169,
+    "n_spectra": 418,
+    "reliable": true
+  },
+  "[M-H2O-H]-": {
+    "offset_ppm": -5.012,
+    "mad_ppm": 0.0,
+    "offset_mda": -0.7521,
+    "mad_mda": 0.0,
+    "p05_ppm": -5.01,
+    "p95_ppm": -5.01,
+    "n": 1,
+    "n_spectra": 1,
+    "reliable": false
+  },
+  "[M+CH2O2-H]-": {
+    "offset_ppm": 0.304,
+    "mad_ppm": 0.903,
+    "offset_mda": 0.1231,
+    "mad_mda": 0.5028,
+    "p05_ppm": -1.86,
+    "p95_ppm": 3.33,
+    "n": 45,
+    "n_spectra": 115,
+    "reliable": true
+  },
+  "[M+Cl]-": {
+    "offset_ppm": -0.237,
+    "mad_ppm": 0.79,
+    "offset_mda": -0.1117,
+    "mad_mda": 0.4503,
+    "p05_ppm": -1.99,
+    "p95_ppm": 1.31,
+    "n": 5,
+    "n_spectra": 7,
+    "reliable": false
+  }
+}
