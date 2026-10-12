@@ -110,6 +110,7 @@ class Inputs:
         add("claims_md", "features/CLAIMS.md", R / "features/CLAIMS.md", "Boundary claims log", g_feat, True)
         add("loose_md", "features/LOOSE_ENDS.md", R / "features/LOOSE_ENDS.md",
             "Loose ends: sourcing and chemistry validation", g_feat, True)
+        add("open_issues", "OPEN_ISSUES.md", R / "OPEN_ISSUES.md", "Open issues: decisions left to the owner", g_feat, True)
         add("ledger_csv", "features/LEDGER.csv", R / "features/LEDGER.csv")
         add("audit_csv", "features/AUDIT.csv", R / "features/AUDIT.csv")
 

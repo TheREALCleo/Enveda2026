@@ -1,0 +1,264 @@
+{
+  "generated_at_utc": "2026-10-08T13:30:33+00:00",
+  "scope": "External (non-Kaggle) files held under ignored data/<source>/. Kaggle files are in data-manifest.json.",
+  "download_cap_bytes": 10737418240,
+  "bytes_downloaded_this_session": 5113017383,
+  "sources": [
+    {
+      "directory": "data/casmi_past",
+      "title": "CASMI 2016 and CASMI 2022 challenge data (raw archives mirrored in 'Public Data files for MassFormer')",
+      "publisher": "Roestlab mirror on Zenodo; original data from the CASMI organisers",
+      "landing_page": "https://zenodo.org/records/8399738",
+      "licence": "CC BY 4.0 on the Zenodo record; original CASMI terms not restated there",
+      "instrument": "CASMI 2016: Orbitrap (Q Exactive Plus); CASMI 2022: Orbitrap (Fiehn lab)",
+      "kind": "measured, labelled MS/MS challenge sets; small validation panels",
+      "files": {
+        "casmi_2016.tgz": {
+          "bytes": 36482349,
+          "sha256": "a8c2c8bdbb92403a7910809bed44f9f5272d750636450528f31ffb82961edc95",
+          "publisher_md5": "c31160256365c58735e24a6cf0cb7eb9",
+          "publisher_md5_matched": true,
+          "url": "https://zenodo.org/api/records/8399738/files/casmi_2016.tgz/content",
+          "downloaded_at_utc": "2026-10-08T11:48:01+00:00"
+        },
+        "casmi_2022.tgz": {
+          "bytes": 23855837,
+          "sha256": "febe375faf786ab65950c50ec8f0c4ee8ea9c8ce6ff10b4cd68f25fcd5ce1e31",
+          "publisher_md5": "a49055f71d4a6983c20f665c41c59eb6",
+          "publisher_md5_matched": true,
+          "url": "https://zenodo.org/api/records/8399738/files/casmi_2022.tgz/content",
+          "downloaded_at_utc": "2026-10-08T11:48:51+00:00"
+        }
+      }
+    },
+    {
+      "directory": "data/coconut",
+      "url": "https://coconut.s3.uni-jena.de/prod/downloads/2026-09/coconut_csv-09-2026.zip",
+      "release": "September 2026 full CSV",
+      "downloaded_at_utc": "2026-09-29T20:42:39.9623862Z",
+      "sha256": "38b8a3a73a40c90239ff4d5b0caf832981fd3029f4c8fc0f43c5011b39461800",
+      "bytes": 247982286,
+      "license": "CC0 stated on download page; original contributor restrictions retained by terms of service",
+      "license_url": "https://coconut.naturalproducts.net/download",
+      "terms_url": "https://coconut.naturalproducts.net/terms-of-service",
+      "terms_discrepancy": "Download page declares CC0 while service terms state no additional restrictions beyond original data owners. Preserve collection and DOI provenance; no blanket legal clearance inferred.",
+      "download_page_sha256": "6083f1b4d9f4120d45893f1dfe9888d75afa3fd6cfb4163e1168faa3e0ade1a7",
+      "terms_page_sha256": "02bd6ff4f12144485a32f4271fd5f7197ec67615cb9fea556c67af9d4f8c7dde",
+      "source_snapshot_date": "2026-09-29",
+      "selection": "Complete independent public CSV, no target IDs, masses, formulas, labels or chemistry filters.",
+      "files": {
+        "coconut_csv-09-2026.zip": {
+          "bytes": 247982286,
+          "sha256": "38b8a3a73a40c90239ff4d5b0caf832981fd3029f4c8fc0f43c5011b39461800",
+          "publisher_md5": null,
+          "publisher_md5_matched": null,
+          "url": null,
+          "downloaded_at_utc": null
+        }
+      }
+    },
+    {
+      "directory": "data/emi_pickaxe",
+      "title": "Pickaxe-generated SMILES extending the reference Natural Product classifier SMILES",
+      "publisher": "Earth Metabolome Initiative",
+      "landing_page": "https://zenodo.org/records/13884784",
+      "licence": "CC BY 4.0",
+      "instrument": "none: structures only",
+      "kind": "generated natural-product-like structures (reaction-rule expansion); no spectra",
+      "files": {
+        "pickaxe.json.gz": {
+          "bytes": 47466596,
+          "sha256": "7a4bedbc870e4902d89910f32cbbe353a6af2bfcd499d0e5f1d893d59cad6de3",
+          "publisher_md5": "9ef680f6e35dd63c4f8fa85770cdd6ab",
+          "publisher_md5_matched": true,
+          "url": "https://zenodo.org/api/records/13884784/files/pickaxe.json.gz/content",
+          "downloaded_at_utc": "2026-10-08T13:29:28+00:00"
+        }
+      }
+    },
+    {
+      "directory": "data/fraghub",
+      "title": "FragHub: OMSL output results - March 2026 (FragHub 1.4.2)",
+      "publisher": "FragHub (Dablanc et al.)",
+      "landing_page": "https://zenodo.org/records/18888110",
+      "licence": "CC BY 4.0",
+      "instrument": "mixed: harmonised MSnLib, GNPS2, MS-DIAL, MoNA, MassBank 2025.05.1, MetaboAnalyst inputs",
+      "kind": "measured, labelled MS/MS aggregate (experimental only in this release)",
+      "files": {
+        "NEG_LC_Mars2026_csv.zip": {
+          "bytes": 178962247,
+          "sha256": "456593b928ca9278dfef11ebcfa5c241c60dbebe376f72400cb884f9208ede07",
+          "publisher_md5": "27c8feeac6d361f8b76ec1eb717ffbe6",
+          "publisher_md5_matched": true,
+          "url": "https://zenodo.org/api/records/18888110/files/NEG_LC_Mars2026_csv.zip/content",
+          "downloaded_at_utc": "2026-10-08T12:26:04+00:00"
+        }
+      }
+    },
+    {
+      "directory": "data/gnps_timstof_ccs",
+      "title": "GNPS Ion Mobility Library 1 and GNPS ReFRAME Drug CCS Library",
+      "publisher": "Dorrestein Lab, UC San Diego (Victoria Deleray)",
+      "landing_page": "https://zenodo.org/records/17676464 ; https://zenodo.org/records/17676480",
+      "licence": "CC BY 4.0",
+      "instrument": "Bruker timsTOF Pro 2, positive ESI; ReFRAME library at 20 and 40 eV",
+      "kind": "measured, labelled MS/MS (timsTOF, independent lab)",
+      "files": {
+        "GNPS-ION-MOBILITY-LIBRARY.mgf": {
+          "bytes": 29524915,
+          "sha256": "2466a18377de302afaf79c983cd1ca1509360330d01719f25b4b5d79d25d27e1",
+          "publisher_md5": "05e12e03002128b9478ead328933c6db",
+          "publisher_md5_matched": true,
+          "url": "https://zenodo.org/api/records/17676464/files/GNPS-ION-MOBILITY-LIBRARY.mgf/content",
+          "downloaded_at_utc": "2026-10-08T11:39:01+00:00"
+        },
+        "GNPS-REFRAME-DRUG-CCS-LIBRARY.mgf": {
+          "bytes": 11319248,
+          "sha256": "8a115ba8aa57b8cf6dd600b85edee4340eac36a9b28021686f1fe8219c5975a1",
+          "publisher_md5": "62ad4102edfd9ce806b3a51afb4ad5cc",
+          "publisher_md5_matched": true,
+          "url": "https://zenodo.org/api/records/17676480/files/GNPS-REFRAME-DRUG-CCS-LIBRARY.mgf/content",
+          "downloaded_at_utc": "2026-10-08T11:39:36+00:00"
+        }
+      }
+    },
+    {
+      "directory": "data/isdb_lotus",
+      "title": "ISDB: In Silico Spectral Database (of Natural Products) v5.0.0, LOTUS subset, summed-energy spectra",
+      "publisher": "Allard, Rutz et al. (Univ. Fribourg / Geneva / UIC)",
+      "landing_page": "https://zenodo.org/records/14887271",
+      "licence": "CC BY 4.0",
+      "instrument": "none: predicted with CFM-ID cfm-predict 4 (ESI-QTOF CID model), three energies summed",
+      "kind": "IN-SILICO MS/MS for LOTUS natural products; not measured",
+      "files": {
+        "isdb_lotus_neg_energySum.mgf": {
+          "bytes": 724305972,
+          "sha256": "e84183e4e8240917292701ef1ef3319f8c5a89c9e2c0577d421d903b9e88cc63",
+          "publisher_md5": "030bafb2b7b17b4ce49aa4d6ed9d2ef3",
+          "publisher_md5_matched": true,
+          "url": "https://zenodo.org/api/records/14887271/files/isdb_lotus_neg_energySum.mgf/content",
+          "downloaded_at_utc": "2026-10-08T12:35:17+00:00"
+        },
+        "isdb_lotus_pos_energySum.mgf": {
+          "bytes": 939416359,
+          "sha256": "9ee96a1c2e337dc8c6a742e89b8065299260005c9520d85b2b71127d4f958933",
+          "publisher_md5": "c025e3365ca913b46ec4f6637d381911",
+          "publisher_md5_matched": true,
+          "url": "https://zenodo.org/api/records/14887271/files/isdb_lotus_pos_energySum.mgf/content",
+          "downloaded_at_utc": "2026-10-08T12:15:27+00:00"
+        }
+      }
+    },
+    {
+      "directory": "data/massbank_2026_03",
+      "title": "MassBank release 2026.03 (NIST-format MSP export)",
+      "publisher": "MassBank consortium (MassBank-data GitHub release, published 2026-04-15)",
+      "landing_page": "https://github.com/MassBank/MassBank-data/releases/tag/2026.03",
+      "licence": "per record; each MassBank record carries its own CC licence. Release notes state none.",
+      "instrument": "mixed, per record (AC$INSTRUMENT)",
+      "kind": "measured, labelled MS/MS; newer than the snapshot inside train.parquet",
+      "files": {
+        "MassBank_NISTformat.msp": {
+          "bytes": 137309196,
+          "sha256": "cf49e1b293f1c8c1b4a645123638826eea70db656bd76e09ea0c47a1a56fc269",
+          "publisher_md5": null,
+          "publisher_md5_matched": null,
+          "url": "https://github.com/MassBank/MassBank-data/releases/download/2026.03/MassBank_NISTformat.msp",
+          "downloaded_at_utc": "2026-10-08T13:23:33+00:00"
+        }
+      }
+    },
+    {
+      "directory": "data/massspecgym",
+      "title": "MassSpecGym benchmark (auxiliary molecule table only)",
+      "publisher": "Pluskal Lab / Bushuiev et al., NeurIPS 2024",
+      "landing_page": "https://huggingface.co/datasets/roman-bushuiev/MassSpecGym",
+      "licence": "MIT (dataset card)",
+      "instrument": "mixed: spectra compiled from MoNA, MassBank and GNPS",
+      "kind": "overlap probe: molecule list with ClassyFire classes; spectra not downloaded",
+      "files": {
+        "MassSpecGym_classyfire_all.tsv": {
+          "bytes": 22916126,
+          "sha256": "e286fef5902db4400937b527e33f9bf6db1371de5523009a35a6c294e55d437f",
+          "publisher_md5": null,
+          "publisher_md5_matched": null,
+          "url": "https://huggingface.co/datasets/roman-bushuiev/MassSpecGym/resolve/main/data/auxiliary/MassSpecGym_classyfire_all.tsv",
+          "downloaded_at_utc": "2026-10-08T12:22:05+00:00"
+        }
+      }
+    },
+    {
+      "directory": "data/msnlib",
+      "title": "MSnLib mass spectral libraries, Zenodo version 7 (2026-07-01)",
+      "publisher": "Pluskal Lab / Brungs et al., Nat Methods 2025",
+      "landing_page": "https://zenodo.org/records/21105617",
+      "licence": "CC BY 4.0",
+      "instrument": "Thermo Orbitrap ID-X, flow injection, HCD (NCE)",
+      "kind": "measured, labelled MS/MS and MSn",
+      "files": {
+        "20250828_9libraries_only_detected_cleaned.parquet": {
+          "bytes": 57597860,
+          "sha256": "afb798ea0f892ac39a549b0d7cc01c2677f891ae8433df24b5df7cf784fe6127",
+          "publisher_md5": "fe0fd40f75eebe8a09247a370da81c86",
+          "publisher_md5_matched": true,
+          "url": "https://zenodo.org/api/records/21105617/files/20250828_9libraries_only_detected_cleaned.parquet/content",
+          "downloaded_at_utc": "2026-10-08T11:43:16+00:00"
+        }
+      }
+    },
+    {
+      "directory": "data/pubchem",
+      "title": "PubChem Compound Extras (CID-SMILES, CID-Mass)",
+      "publisher": "NCBI / NIH PubChem",
+      "landing_page": "https://ftp.ncbi.nlm.nih.gov/pubchem/Compound/Extras/",
+      "snapshot": "upstream files last modified 2026-09-27",
+      "licence": "PubChem data are provided by NCBI without usage restrictions on the aggregated database; individual depositors may retain rights (see https://www.ncbi.nlm.nih.gov/home/about/policies/)",
+      "kind": "structure database (candidate pool); no spectra",
+      "files": {
+        "CID-Mass.gz": {
+          "bytes": 1391793064,
+          "sha256": "43ccb9bb6bd80d0b917cc29292e35c78fbbb6d10ee9b9892d08397f5b411ff70",
+          "publisher_md5": "a0be37b3643ef14cfb116b3eb33ae5cd",
+          "publisher_md5_matched": true,
+          "url": "https://ftp.ncbi.nlm.nih.gov/pubchem/Compound/Extras/CID-Mass.gz",
+          "downloaded_at_utc": "2026-10-08T11:46:31+00:00"
+        },
+        "CID-SMILES.gz": {
+          "bytes": 1486837335,
+          "sha256": "36b683a59272b196ed7ece140903a249f7df475a06c312c963a5c761f1037f1a",
+          "publisher_md5": "ebca7c072bd278eda3c8ef636049f1e2",
+          "publisher_md5_matched": true,
+          "url": "https://ftp.ncbi.nlm.nih.gov/pubchem/Compound/Extras/CID-SMILES.gz",
+          "downloaded_at_utc": "2026-10-08T11:43:01+00:00"
+        },
+        "README-Extras": {
+          "bytes": 9215,
+          "sha256": "25cb8d5b4774b5be54bba8f9ddc91c1d7578afd7e9167c5ab3f6e77b05a1dbc4",
+          "publisher_md5": null,
+          "publisher_md5_matched": null,
+          "url": "https://ftp.ncbi.nlm.nih.gov/pubchem/Compound/Extras/README-Extras",
+          "downloaded_at_utc": "2026-10-08T11:38:54+00:00"
+        }
+      }
+    },
+    {
+      "directory": "data/spectraverse",
+      "title": "Spectraverse v1.0.2 (metadata table only)",
+      "publisher": "Skinnider Lab, Princeton",
+      "landing_page": "https://zenodo.org/records/19927403",
+      "licence": "CC BY 4.0",
+      "instrument": "mixed; harmonised public libraries",
+      "kind": "overlap probe: per-spectrum metadata without peaks",
+      "files": {
+        "spectraverse-1.0.2.csv.gz": {
+          "bytes": 25221064,
+          "sha256": "590f12ddc96b0cb024a92d9cdda0c3caeedc8c5a62573013fbf256a58049acb9",
+          "publisher_md5": "5f82a66d9ae39c7821c9c17220917229",
+          "publisher_md5_matched": true,
+          "url": "https://zenodo.org/api/records/19927403/files/spectraverse-1.0.2.csv.gz/content",
+          "downloaded_at_utc": "2026-10-08T13:26:17+00:00"
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,610 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CASMI 2026 Research Report</title>
+<style>
+:root{
+  --page:#f9f9f7; --surface:#fcfcfb; --ink:#0b0b0b; --ink2:#52514e; --muted:#898781;
+  --line:#e3e2dd; --bar:#2a78d6; --bar-soft:#cde2fb; --accent:#184f95;
+  --good:#0ca30c; --warn:#b97a00; --bad:#d03b3b; --chip:#f0efec;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --page:#0d0d0d; --surface:#1a1a19; --ink:#ffffff; --ink2:#c3c2b7; --muted:#898781;
+    --line:#383835; --bar:#3987e5; --bar-soft:#0d366b; --accent:#86b6ef;
+    --good:#0ca30c; --warn:#fab219; --bad:#e66767; --chip:#2a2a28;
+  }
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--page);color:var(--ink);
+  font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+.wrap{max-width:1020px;margin:0 auto;padding:32px 16px 80px}
+header.top{border-bottom:2px solid var(--ink);padding-bottom:20px;margin-bottom:28px}
+header.top h1{font-size:2.1rem;line-height:1.15;margin:0 0 8px;letter-spacing:-.01em}
+header.top p{margin:0;color:var(--ink2)}
+h2{font-size:1.5rem;margin:56px 0 12px;padding-top:12px;border-top:1px solid var(--line);line-height:1.25}
+h2 .n{color:var(--muted);font-weight:500;margin-right:8px}
+h3{font-size:1.1rem;margin:28px 0 8px}
+p{margin:0 0 12px;max-width:74ch}
+ul,ol{margin:0 0 14px;padding-left:22px;max-width:74ch}
+li{margin-bottom:6px}
+a{color:var(--accent)}
+code{background:var(--chip);padding:1px 5px;border-radius:4px;font-size:.9em}
+nav.toc{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:14px 18px;margin-bottom:8px}
+nav.toc ol{columns:2;column-gap:32px;margin:0;max-width:none}
+nav.toc a{text-decoration:none}
+.grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));margin:16px 0}
+.tile{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:14px 16px}
+.tile .big{font-size:1.9rem;font-weight:700;line-height:1.1}
+.tile .lab{color:var(--ink2);font-size:.9rem;margin-top:4px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:16px 18px;margin:16px 0}
+.note{border-left:4px solid var(--bar);background:var(--surface);padding:10px 14px;border-radius:0 8px 8px 0;margin:14px 0;max-width:78ch}
+.note.warn{border-left-color:var(--warn)}
+.note.bad{border-left-color:var(--bad)}
+.note b:first-child{display:block;margin-bottom:2px}
+.tag{display:inline-block;font-size:.72rem;font-weight:700;letter-spacing:.04em;text-transform:uppercase;
+  padding:1px 7px;border-radius:999px;border:1px solid var(--line);color:var(--ink2);background:var(--chip);white-space:nowrap}
+.tablewrap{overflow-x:auto;margin:14px 0}
+table{border-collapse:collapse;width:100%;font-size:.93rem;background:var(--surface)}
+th,td{border:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}
+th{background:var(--chip);font-weight:650}
+td.num,th.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+figure{margin:18px 0;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:16px 18px}
+figcaption{font-weight:650;margin-bottom:2px}
+figure .sub{color:var(--ink2);font-size:.88rem;margin-bottom:12px}
+.bars{display:grid;grid-template-columns:minmax(120px,230px) 1fr 64px;gap:6px 10px;align-items:center}
+.bars .l{font-size:.9rem;color:var(--ink);text-align:right}
+.bars .t{height:16px;position:relative;border-left:1px solid var(--muted)}
+.bars .b{height:16px;background:var(--bar);border-radius:0 4px 4px 0;min-width:2px}
+.bars .b.soft{background:var(--bar-soft);border:1px solid var(--bar)}
+.bars .v{font-size:.9rem;font-variant-numeric:tabular-nums;color:var(--ink)}
+.legend{display:flex;gap:16px;flex-wrap:wrap;font-size:.85rem;color:var(--ink2);margin-top:10px}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px;background:var(--bar)}
+.legend i.soft{background:var(--bar-soft);border:1px solid var(--bar)}
+.src{color:var(--muted);font-size:.82rem;margin-top:10px}
+.flow{display:flex;flex-wrap:wrap;gap:10px;align-items:stretch}
+.flow .col{flex:1 1 180px;display:flex;flex-direction:column;gap:10px}
+.box{border:1px solid var(--line);border-radius:8px;padding:10px 12px;background:var(--page);font-size:.9rem}
+.box b{display:block;font-size:.95rem}
+.box.key{border:2px solid var(--bar)}
+.box small{color:var(--ink2)}
+.coltitle{font-size:.75rem;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--muted)}
+.ok{color:var(--good);font-weight:700}.no{color:var(--bad);font-weight:700}.maybe{color:var(--warn);font-weight:700}
+footer{margin-top:56px;padding-top:16px;border-top:1px solid var(--line);color:var(--muted);font-size:.85rem}
+@media (max-width:640px){nav.toc ol{columns:1}.bars{grid-template-columns:110px 1fr 54px}header.top h1{font-size:1.6rem}}
+@media print{body{background:#fff}.wrap{max-width:none;padding:0}figure,.card,.tile,table,.note{break-inside:avoid}h2{break-after:avoid}a{color:inherit;text-decoration:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header class="top">
+  <h1>Enveda CASMI 2026: Research Report</h1>
+  <p>Identification of molecules from LC-MS/MS spectra. Status of the research on 2026-10-09.</p>
+  <p>Prepared for Cleo. The text follows the writing rules of ASD-STE100 (Simplified Technical English).</p>
+</header>
+
+<nav class="toc" aria-label="Contents">
+<ol>
+  <li><a href="#s1">Summary</a></li>
+  <li><a href="#s2">Scope and method</a></li>
+  <li><a href="#s3">The task</a></li>
+  <li><a href="#s4">Class 1: structures with public spectra</a></li>
+  <li><a href="#s5">Class 2: known structures without spectra</a></li>
+  <li><a href="#s6">Class 3: new structures</a></li>
+  <li><a href="#s7">The public notebooks</a></li>
+  <li><a href="#s8">The system that the evidence supports</a></li>
+  <li><a href="#s9">Decisions for the owner</a></li>
+  <li><a href="#s10">Experiments</a></li>
+  <li><a href="#s11">Rules and host decisions</a></li>
+  <li><a href="#s12">Limits of this research</a></li>
+  <li><a href="#s13">Sources</a></li>
+</ol>
+</nav>
+
+<!-- ============================================================ -->
+<h2 id="s1"><span class="n">1</span>Summary</h2>
+
+<p>Three research agents studied the three novelty classes of the test set. Each agent wrote one report. Then each agent made a second pass to close the gaps. This report gives the results.</p>
+
+<div class="note warn"><b>No measurement is ours.</b>The research is a study of documents only. No model was trained. No code was run. No submission was made. Each number in this report comes from a paper, a host, or a Kaggle participant.</div>
+
+<div class="grid">
+  <div class="tile"><div class="big">0.428</div><div class="lab">Best public notebook score (MRR@25). All top notebooks are one program.</div></div>
+  <div class="tile"><div class="big">~16%</div><div class="lab">Estimated share of class 1 in the public test subset. A participant estimate.</div></div>
+  <div class="tile"><div class="big">49.9%</div><div class="lab">Best published top-1 for isomer ranking by a spectrum simulator (GLACIER).</div></div>
+  <div class="tile"><div class="big">2–10%</div><div class="lab">Expected top-25 recall on class 3 molecules. An agent estimate, not a measurement.</div></div>
+</div>
+
+<h3>Primary conclusions</h3>
+<ol>
+  <li><b>The plan stays, but two models change shape.</b> The reranker with the best evidence is a forward spectrum simulator. The generator with the best evidence uses a predicted fingerprint and a formula as its input.</li>
+  <li><b>Class 1 does not need a transformer.</b> A classical similarity score is sufficient. The value is in the decision "is this library hit correct?" and in a clean library.</li>
+  <li><b>Class 2 gives the largest return on model work.</b> The difficult part is to put the correct structure above its isomers.</li>
+  <li><b>Class 3 gives a small return.</b> Use the low-value positions of the list for it first. Build a generator only if a test shows a benefit.</li>
+  <li><b>Two models serve more than one class.</b> The fingerprint encoder serves class 2 and class 3. The simulator serves class 2 and class 3.</li>
+  <li><b>Sort all candidates by one calibrated probability.</b> All three reports recommend this. Do not give fixed positions to each source.</li>
+  <li><b>The public notebooks are one program.</b> Their methods are common property. Their weak points show where a better system can be different.</li>
+  <li><b>The compliance check is strict.</b> A host said that the check can remove a team from the leaderboard. Use permitted code and train your own weights.</li>
+</ol>
+
+<!-- ============================================================ -->
+<h2 id="s2"><span class="n">2</span>Scope and method</h2>
+
+<h3>How the research was done</h3>
+<ul>
+  <li>One orchestrator gave one novelty class to each of three agents.</li>
+  <li>Each agent read research papers first. Papers have the highest weight.</li>
+  <li>Each agent read the Kaggle discussion threads. Host answers have more weight than participant claims.</li>
+  <li>Each agent read the public Kaggle notebooks. The notebooks were sorted by public score. The agents used them to find the common methods and the common faults. They did not use them as a source of recommendations.</li>
+  <li>Each agent read GitHub repositories, Zenodo records, and licence pages.</li>
+  <li>The orchestrator examined four important claims at the source. Section 12 lists them.</li>
+</ul>
+
+<h3>Evidence labels</h3>
+<div class="tablewrap"><table>
+<tr><th>Label</th><th>Meaning</th><th>How to use it</th></tr>
+<tr><td><span class="tag">Host</span></td><td>A statement by a competition host or by Kaggle staff.</td><td>Use it as a rule.</td></tr>
+<tr><td><span class="tag">Paper</span></td><td>A claim in a paper or a preprint.</td><td>Use it as evidence. Examine the benchmark and the split.</td></tr>
+<tr><td><span class="tag">Participant</span></td><td>A claim by a Kaggle participant. Nobody reproduced it.</td><td>Use it as a lead for a test.</td></tr>
+<tr><td><span class="tag">Estimate</span></td><td>An inference by a research agent.</td><td>Use it with caution.</td></tr>
+</table></div>
+
+<!-- ============================================================ -->
+<h2 id="s3"><span class="n">3</span>The task</h2>
+
+<p>For each test molecule, the notebook gives a list of a maximum of 25 SMILES structures. The best structure is first. The score is the mean reciprocal rank (MRR@25).</p>
+
+<div class="tablewrap"><table>
+<tr><th>Item</th><th>Value</th></tr>
+<tr><td>Test set</td><td>Approximately 400 molecules. Each molecule has 1 to 16 spectra. The median is 3.</td></tr>
+<tr><td>Instrument</td><td>Bruker timsTOF. Collision energy is in eV. No ion mobility data.</td></tr>
+<tr><td>Adducts</td><td>Ten adducts, positive mode and negative mode.</td></tr>
+<tr><td>Chemistry</td><td>Natural products and molecules that are almost natural products. Mass is 157 Da to 1,159 Da.</td></tr>
+<tr><td>Training data</td><td>2.54 million spectra for approximately 276,000 structures. 46% is timsTOF data, but that part contains synthetic molecules.</td></tr>
+<tr><td>Match rule</td><td>Remove stereochemistry. Apply RDKit tautomer canonicalization. Compare the first 14 characters of the InChIKey. Use RDKit 2026.03.3.</td></tr>
+<tr><td>Run limits</td><td>Offline Kaggle notebook. Maximum 9 hours. Two T4 GPUs.</td></tr>
+</table></div>
+
+<h3>The three novelty classes</h3>
+<div class="tablewrap"><table>
+<tr><th>Class</th><th>Definition</th><th>Method</th></tr>
+<tr><td><b>1</b></td><td>The structure has public reference spectra.</td><td>Library search.</td></tr>
+<tr><td><b>2</b></td><td>The structure is in PubChem or COCONUT. No public spectra are available.</td><td>Database retrieval and isomer ranking.</td></tr>
+<tr><td><b>3</b></td><td>The structure is not in PubChem and not in COCONUT. <span class="tag">Host</span></td><td>Structure generation.</td></tr>
+</table></div>
+<p>The hosts do not give the size of each class.</p>
+
+<figure>
+  <figcaption>The value of each position in the list</figcaption>
+  <div class="sub">Score for one molecule when the correct structure is at that position. The first positions control the score.</div>
+  <div class="bars" role="img" aria-label="Reciprocal rank by position: 1.00 at rank 1, 0.50 at rank 2, 0.33 at rank 3, 0.20 at rank 5, 0.10 at rank 10, 0.0625 at rank 16, 0.04 at rank 25.">
+    <div class="l">Rank 1</div><div class="t"><div class="b" style="width:100%" title="Rank 1: 1.00"></div></div><div class="v">1.00</div>
+    <div class="l">Rank 2</div><div class="t"><div class="b" style="width:50%" title="Rank 2: 0.50"></div></div><div class="v">0.50</div>
+    <div class="l">Rank 3</div><div class="t"><div class="b" style="width:33.3%" title="Rank 3: 0.33"></div></div><div class="v">0.33</div>
+    <div class="l">Rank 5</div><div class="t"><div class="b" style="width:20%" title="Rank 5: 0.20"></div></div><div class="v">0.20</div>
+    <div class="l">Rank 10</div><div class="t"><div class="b" style="width:10%" title="Rank 10: 0.10"></div></div><div class="v">0.10</div>
+    <div class="l">Rank 16</div><div class="t"><div class="b" style="width:6.25%" title="Rank 16: 0.0625"></div></div><div class="v">0.06</div>
+    <div class="l">Rank 25</div><div class="t"><div class="b" style="width:4%" title="Rank 25: 0.04"></div></div><div class="v">0.04</div>
+  </div>
+  <div class="src">Source: competition metric. Positions 16 to 25 have a value of 0.0625 or less. Thus, uncertain candidates can go there at almost no risk.</div>
+</figure>
+
+<!-- ============================================================ -->
+<h2 id="s4"><span class="n">4</span>Class 1: structures with public spectra</h2>
+<p>Full report: <a href="class-1-public-spectra.md">class-1-public-spectra.md</a></p>
+
+<h3>Conclusions</h3>
+<ul>
+  <li><b>Entropy similarity is a good default score.</b> It was the best of 43 scores in a large study (AUC 0.958). It was also the best when the query and the reference came from different instrument types. <span class="tag">Paper</span></li>
+  <li><b>A learned encoder adds little.</b> In one independent comparison, cosine similarity found the correct compound first for 72.5% of spectra. DreaMS found 72.6%. The maximum possible was 78.5%. <span class="tag">Paper</span></li>
+  <li><b>The instrument difference is a small problem.</b> Participants report an MRR of 0.92 to 0.98 for timsTOF queries against references from other instruments. <span class="tag">Participant</span></li>
+  <li><b>Class 1 is approximately one sixth of the test.</b> A submission with library matches only got 0.151 on the public leaderboard. <span class="tag">Participant</span></li>
+  <li><b>A better similarity score can add only approximately 0.01 to the total score.</b> <span class="tag">Estimate</span></li>
+  <li><b>The decision "is this hit correct?" is the important part.</b> At a similarity threshold of 0.9, approximately 15% of exact matches are incorrect, because isomers have similar spectra. <span class="tag">Paper</span></li>
+</ul>
+
+<h3>What to build</h3>
+<ol>
+  <li>Make a clean reference library. Use the official metric key for each structure.</li>
+  <li>Search the library by neutral mass. Calculate entropy similarity. Add cosine scores as more features.</li>
+  <li>Train a small model that gives the probability that a hit is correct. Gradient-boosted trees are sufficient.</li>
+  <li>Add a learned encoder only if a test shows that the classical score fails.</li>
+</ol>
+
+<h3>Library faults to remove</h3>
+<div class="tablewrap"><table>
+<tr><th>Fault in <code>train.parquet</code></th><th class="num">Size</th><th>Source</th></tr>
+<tr><td>Spectra of dimers. The test has no dimers.</td><td class="num">13% of rows</td><td><span class="tag">Participant</span></td></tr>
+<tr><td>Precursor error larger than 20 ppm.</td><td class="num">4.7% of rows</td><td><span class="tag">Participant</span></td></tr>
+<tr><td>Adduct label does not agree with the mass (rows that are not from Enveda).</td><td class="num">6.9% of rows</td><td><span class="tag">Participant</span></td></tr>
+<tr><td>Spectra with fewer than 3 peaks.</td><td class="num">~99,000 rows</td><td><span class="tag">Participant</span></td></tr>
+<tr><td>Identical spectra for the same structure.</td><td class="num">57,642 rows</td><td><span class="tag">Participant</span></td></tr>
+<tr><td>Identical spectra with two different structure labels.</td><td class="num">22 pairs</td><td><span class="tag">Participant</span></td></tr>
+</table></div>
+
+<div class="note"><b>DreaMS weights: use two files only.</b>The hosts permit DreaMS. But the paper shows that two of its model heads were trained with NIST20 data. Use only <code>ssl_model.ckpt</code> and <code>embedding_model.ckpt</code>. <span class="tag">Paper</span></div>
+
+<!-- ============================================================ -->
+<h2 id="s5"><span class="n">5</span>Class 2: known structures without spectra</h2>
+<p>Full report: <a href="class-2-known-structure.md">class-2-known-structure.md</a></p>
+
+<h3>The problem</h3>
+<ul>
+  <li>The candidate pool is PubChem together with COCONUT. This pool contains all class 2 answers by definition. <span class="tag">Host</span></li>
+  <li>A mass window gives approximately 6,000 to 10,000 PubChem candidates for each molecule. <span class="tag">Participant</span></li>
+  <li>When the correct structure is in the list but not first, the winner has the same formula in approximately 98% of cases. <span class="tag">Participant</span></li>
+  <li>Thus, the problem is isomer ranking.</li>
+</ul>
+
+<figure>
+  <figcaption>Isomer ranking: top-1 accuracy by method family</figcaption>
+  <div class="sub">MassSpecGym benchmark, candidates with the same formula (maximum 256). Percent of spectra with the correct structure at rank 1.</div>
+  <div class="bars" role="img" aria-label="Top-1 accuracy on the MassSpecGym same-formula track by method.">
+    <div class="l">Random selection</div><div class="t"><div class="b soft" style="width:5.2%" title="Random: 3.1%"></div></div><div class="v">3.1%</div>
+    <div class="l">Fingerprint prediction</div><div class="t"><div class="b soft" style="width:16.8%" title="Fingerprint prediction (BCE loss): 10.1%"></div></div><div class="v">10.1%</div>
+    <div class="l">JESTR (contrastive)</div><div class="t"><div class="b soft" style="width:19.7%" title="JESTR: 11.8%"></div></div><div class="v">11.8%</div>
+    <div class="l">Emb-Cos (contrastive)</div><div class="t"><div class="b soft" style="width:22.7%" title="Emb-Cos: 13.6%"></div></div><div class="v">13.6%</div>
+    <div class="l">MVP (contrastive)</div><div class="t"><div class="b soft" style="width:23.3%" title="MVP: 14.0%"></div></div><div class="v">14.0%</div>
+    <div class="l">FLARE (contrastive)</div><div class="t"><div class="b soft" style="width:37.8%" title="FLARE: 22.7%"></div></div><div class="v">22.7%</div>
+    <div class="l">FraGNNet (simulator)</div><div class="t"><div class="b" style="width:53.2%" title="FraGNNet: 31.9%"></div></div><div class="v">31.9%</div>
+    <div class="l">ICEBERG 2.0 (simulator)</div><div class="t"><div class="b" style="width:74%" title="ICEBERG 2.0: 44.4% (36.2% in a second paper)"></div></div><div class="v">44.4%</div>
+    <div class="l">GLACIER (simulator)</div><div class="t"><div class="b" style="width:83.2%" title="GLACIER: 49.9%"></div></div><div class="v">49.9%</div>
+    <div class="l">Fingerprint encoder trained on simulated spectra</div><div class="t"><div class="b" style="width:89.7%" title="MIST encoder with ICEBERG-simulated training spectra: 53.8%"></div></div><div class="v">53.8%</div>
+  </div>
+  <div class="legend"><span><i></i>Uses a forward spectrum simulator</span><span><i class="soft"></i>Does not use a simulator</span></div>
+  <div class="src">Sources: GLACIER paper (arXiv 2606.29161), the MassSpecGym audit (arXiv 2606.19624), De Waele et al. (arXiv 2602.16507). A second paper gives 36.2% for ICEBERG. The reason for the difference is not known.</div>
+</figure>
+
+<h3>Conclusions</h3>
+<ul>
+  <li><b>Simulators are three to four times better than fingerprint or contrastive models for isomers.</b> <span class="tag">Paper</span></li>
+  <li><b>The same fingerprint encoder goes from 9.6% to 53.8%</b> when its training data includes simulated spectra for PubChem structures. This is the best clean result. <span class="tag">Paper</span></li>
+  <li><b>The published simulator weights are not sufficient for this test.</b> They were trained on two adducts only, and not on timsTOF data. The test has ten adducts. <span class="tag">Paper</span></li>
+  <li><b>In this competition, the published weights added between 0 and approximately 0.01.</b> The top notebooks have ICEBERG set to off. <span class="tag">Participant</span></li>
+  <li><b>Thus, a simulator trained again on <code>train.parquet</code> is a hypothesis.</b> It is not a proven gain. Nobody has done this in public.</li>
+  <li><b>Do not use the formula as a filter.</b> Formula prediction from MS2 data alone is correct in approximately 50% of cases in the best clean result. The MetFrag paper gives the same warning. <span class="tag">Paper</span></li>
+  <li><b>Popularity data is weak for class 2.</b> Class 2 molecules have no public spectra, thus they are less well known. The hosts wrote a paper that calls such data a shortcut. <span class="tag">Paper</span></li>
+  <li><b>Expect moderate results.</b> In CASMI 2022, the best teams identified 25% to 29% of structures that were not in libraries. <span class="tag">Paper</span></li>
+</ul>
+
+<h3>Options for the first stage</h3>
+<div class="tablewrap"><table>
+<tr><th>Option</th><th>Evidence for</th><th>Evidence against</th><th>Cost</th></tr>
+<tr><td><b>A.</b> Fingerprint encoder trained on real spectra and simulated spectra</td><td>53.8% top-1 on the benchmark. Fast at run time.</td><td>Needs a good simulator first. The published simulation was for one adduct.</td><td>High</td></tr>
+<tr><td><b>B.</b> Contrastive retriever (the initial plan)</td><td>Simple. Does not need a formula.</td><td>Finds the answer in the top 20 of 256 isomers in only 46.5% of cases. Keep some hundreds of candidates.</td><td>Medium</td></tr>
+<tr><td><b>C.</b> Plain fingerprint predictor</td><td>Available now. Fast.</td><td>All public notebooks have it. One public model gets 89% on training structures and 42% on new timsTOF natural products.</td><td>Low</td></tr>
+</table></div>
+
+<div class="note bad"><b>Two seed papers are not reliable.</b>SpecBridge (84.7%) was withdrawn by its author on 2026-03-03. An audit by the benchmark authors and two hosts showed that the same design gets 82.4% from SMILES format alone, and 6.7% after correction. GLMR (68.5%) has the same design as a second faulty baseline in that audit.</div>
+
+<!-- ============================================================ -->
+<h2 id="s6"><span class="n">6</span>Class 3: new structures</h2>
+<p>Full report: <a href="class-3-novel-structure.md">class-3-novel-structure.md</a></p>
+
+<figure>
+  <figcaption>Structure generation: top-1 exact match by method</figcaption>
+  <div class="sub">MassSpecGym benchmark, de novo task. The correct formula is given to each method. Percent of spectra with the exact structure at rank 1.</div>
+  <div class="bars" role="img" aria-label="Top-1 exact match on MassSpecGym de novo by method.">
+    <div class="l">LLM with reasoning steps</div><div class="t"><div class="b soft" style="width:0.4%" title="Off-the-shelf LLMs: 0.00%"></div></div><div class="v">0.0%</div>
+    <div class="l">Host tutorial type (end-to-end)</div><div class="t"><div class="b soft" style="width:0.4%" title="MassSpecGym SMILES transformer baseline: 0.00%"></div></div><div class="v">0.0%</div>
+    <div class="l">MS-BART</div><div class="t"><div class="b soft" style="width:4.5%" title="MS-BART: 1.07%"></div></div><div class="v">1.1%</div>
+    <div class="l">FOAM (search with simulator)</div><div class="t"><div class="b soft" style="width:6.3%" title="FOAM: 1.50% top-1, 10.28% top-10"></div></div><div class="v">1.5%</div>
+    <div class="l">DiffMS (graph diffusion)</div><div class="t"><div class="b soft" style="width:9.6%" title="DiffMS: 2.30%"></div></div><div class="v">2.3%</div>
+    <div class="l">OMG (reinforcement learning)</div><div class="t"><div class="b soft" style="width:10.1%" title="OMG: 2.42%"></div></div><div class="v">2.4%</div>
+    <div class="l">Test-time tuned language model</div><div class="t"><div class="b soft" style="width:11.6%" title="Test-time tuned BART: 2.77%"></div></div><div class="v">2.8%</div>
+    <div class="l">MIST + MolForge (corrected)</div><div class="t"><div class="b" style="width:44.8%" title="MIST + MolForge, corrected by the audit: 10.7%"></div></div><div class="v">10.7%</div>
+    <div class="l">FRIGID, no simulator</div><div class="t"><div class="b" style="width:67.4%" title="FRIGID base: 16.1%"></div></div><div class="v">16.1%</div>
+    <div class="l">FRIGID, with simulator</div><div class="t"><div class="b" style="width:76.6%" title="FRIGID full: 18.3%"></div></div><div class="v">18.3%</div>
+    <div class="l">MS-GPT (preprint, not audited)</div><div class="t"><div class="b" style="width:100%" title="MS-GPT: 23.9%"></div></div><div class="v">23.9%</div>
+  </div>
+  <div class="legend"><span><i></i>Fingerprint encoder, then a decoder trained on a large structure set</span><span><i class="soft"></i>Other designs</span></div>
+  <div class="src">Sources: the MassSpecGym audit, FRIGID (ICML 2026), FOAM, DiffMS, MS-BART, MS-GPT, and the LLM study (arXiv 2601.06289). Two more preprints give 20.0% and 23.9%, but they use an encoder file that the audit could not reproduce. They are not in this figure.</div>
+</figure>
+
+<h3>Conclusions</h3>
+<ul>
+  <li><b>One design is better than all others.</b> A fingerprint encoder gives a fingerprint. A decoder, trained on millions of structures, makes structures from the fingerprint and the formula. <span class="tag">Paper</span></li>
+  <li><b>End-to-end models give 0% to 3%.</b> The host tutorial notebook got a score of 0.000. <span class="tag">Host</span></li>
+  <li><b>The published numbers do not measure class 3.</b> All benchmark molecules are in databases. Class 3 molecules are not.</li>
+  <li><b>An incorrect formula has a high cost.</b> One method goes from 20.0% to 4.9% with a predicted formula. <span class="tag">Paper</span></li>
+  <li><b>The decoder is less expensive than the first estimate.</b> MassSpecGym v1.5 supplies structure sets for training. A decoder trained on 2.5 million structures is only some points below one trained on 50 million. <span class="tag">Paper</span></li>
+  <li><b>A new natural product is frequently not a simple change of a known one.</b> The nearest known structure has a median similarity of approximately 0.65. <span class="tag">Paper</span></li>
+  <li><b>Expected result: 2% to 10% top-25 recall on class 3 molecules.</b> This can be smaller than the noise of the public leaderboard. <span class="tag">Estimate</span></li>
+</ul>
+
+<h3>Options</h3>
+<div class="tablewrap"><table>
+<tr><th>Option</th><th>What it is</th><th>Recommendation of the agent</th></tr>
+<tr><td><b>A</b></td><td>Change the best known analogs with simple rules. Put the results in positions 16 to 25.</td><td>Do it. Low cost and low risk.</td></tr>
+<tr><td><b>B</b></td><td>Add libraries of generated structures to the candidate pool.</td><td>Measure the recall first.</td></tr>
+<tr><td><b>C</b></td><td>Fingerprint encoder and decoder, trained again with permitted data.</td><td>Build it only if the fingerprint encoder is good on timsTOF data.</td></tr>
+<tr><td><b>D</b></td><td>Improve generated structures with a simulator.</td><td>Last. Use it only for molecules that are probably class 3.</td></tr>
+<tr><td><b>E</b></td><td>End-to-end transformer from spectrum to SMILES.</td><td>Do not build it.</td></tr>
+<tr><td><b>F</b></td><td>Offline LLM.</td><td>Do not build it.</td></tr>
+</table></div>
+
+<div class="note"><b>Rule to stop.</b>If a small decoder gets less than approximately 3% top-25 recall on a date-based test set, stop at option A. Use the time for class 2.</div>
+
+<!-- ============================================================ -->
+<h2 id="s7"><span class="n">7</span>The public notebooks</h2>
+
+<p>The agents sorted the Code page by public score on 2026-10-08. The list had approximately 60 notebooks with scores from 0.428 to 0.406. This section tells you what other participants do. It is not a recommendation.</p>
+
+<figure>
+  <figcaption>Public score of the top ten notebooks</figcaption>
+  <div class="sub">MRR@25 on the public leaderboard. Notebooks 1, 9, and 10 contain the same code. The difference between them is noise.</div>
+  <div class="bars" role="img" aria-label="Public scores of the top ten notebooks, from 0.428 to 0.423.">
+    <div class="l">1. Apex v180</div><div class="t"><div class="b" style="width:85.6%" title="Apex v180: 0.428"></div></div><div class="v">0.428</div>
+    <div class="l">2. V18 Sovereign Zenith</div><div class="t"><div class="b" style="width:85%" title="0.425"></div></div><div class="v">0.425</div>
+    <div class="l">3. CHEM_V3_1 (copy of 2)</div><div class="t"><div class="b" style="width:85%" title="0.425"></div></div><div class="v">0.425</div>
+    <div class="l">4. w/ Sovereign Zenith</div><div class="t"><div class="b" style="width:85%" title="0.425"></div></div><div class="v">0.425</div>
+    <div class="l">5. V19 Clean Fusion</div><div class="t"><div class="b" style="width:85%" title="0.425"></div></div><div class="v">0.425</div>
+    <div class="l">6. Apex v185</div><div class="t"><div class="b" style="width:84.8%" title="0.424"></div></div><div class="v">0.424</div>
+    <div class="l">7. Apex v190</div><div class="t"><div class="b" style="width:84.8%" title="0.424"></div></div><div class="v">0.424</div>
+    <div class="l">8. Sovereign Series</div><div class="t"><div class="b" style="width:84.6%" title="0.423"></div></div><div class="v">0.423</div>
+    <div class="l">9. casmi26-b429 (same as 1)</div><div class="t"><div class="b" style="width:84.6%" title="0.423"></div></div><div class="v">0.423</div>
+    <div class="l">10. v6a (same as 1)</div><div class="t"><div class="b" style="width:84.6%" title="0.423"></div></div><div class="v">0.423</div>
+  </div>
+  <div class="src">Scale: 0 to 0.50. Source: Kaggle Code page, sorted by public score, 2026-10-08. On the same date, the top of the leaderboard was 0.481 and team 50 was at 0.434.</div>
+</figure>
+
+<h3>What the program contains</h3>
+<ul>
+  <li>Engine 1: a fingerprint network, a ranker with 160 features, and an analog generator. Its source code is in a Kaggle dataset with a non-commercial licence. No agent could read it.</li>
+  <li>Engine 2: analog propagation. Its source code is in the notebooks. The agents read it.</li>
+  <li>A PubChem channel, a popularity score, simulator scores from GLACIER, and rank fusion.</li>
+</ul>
+
+<h3>Weak points in the code</h3>
+<div class="tablewrap"><table>
+<tr><th>Area</th><th>Weak point</th></tr>
+<tr><td>Library</td><td>The library is the full training file. It has no cleaning step. Dimers stay in.</td></tr>
+<tr><td>Key</td><td>The library uses the stored key, not the metric key. The last step does not remove stereochemistry before it makes the key.</td></tr>
+<tr><td>RDKit version</td><td>The setup installs the first RDKit file that it finds. One log shows version 2025.03.6, which is not the required version.</td></tr>
+<tr><td>Hit decision</td><td>One fixed threshold (similarity 0.9 or more). No margin, no isomer check, no calibration.</td></tr>
+<tr><td>Rank 1 lock</td><td>When the threshold is met, the code puts the first ranker candidate at rank 1. It does not make sure that this is the structure that matched.</td></tr>
+<tr><td>Spectra</td><td>The code ignores collision energy and instrument. It does not merge the spectra of a molecule for the library search.</td></tr>
+<tr><td>Simulator</td><td>GLACIER scores only the <code>[M+H]+</code> adduct, on the top 40 candidates.</td></tr>
+<tr><td>Generated structures</td><td>They get no reserved positions. They get no popularity score, while known compounds get one.</td></tr>
+<tr><td>Validation</td><td>The thresholds were set on 250 natural products that the models saw in training.</td></tr>
+</table></div>
+
+<div class="note warn"><b>The authors report that their validation is not reliable.</b>A rule that gave 0.718 in local tests decreased the leaderboard score. The simulator set to off for library hits gave the same score of 0.404.</div>
+
+<!-- ============================================================ -->
+<h2 id="s8"><span class="n">8</span>The system that the evidence supports</h2>
+
+<p>The figure shows the parts and their sequence. A blue border shows a part that is different from the public notebooks.</p>
+
+<figure>
+  <figcaption>Structure of the system</figcaption>
+  <div class="sub">Each column is one stage. Data goes from left to right.</div>
+  <div class="flow">
+    <div class="col">
+      <div class="coltitle">1. Input</div>
+      <div class="box"><b>Spectra of one molecule</b><small>1 to 16 spectra, some adducts and energies</small></div>
+      <div class="box"><b>Neutral mass</b><small>From the adducts. Formula is a feature only.</small></div>
+    </div>
+    <div class="col">
+      <div class="coltitle">2. Candidates</div>
+      <div class="box key"><b>Clean library</b><small>Metric key. Faulty rows removed. Class 1.</small></div>
+      <div class="box"><b>PubChem + COCONUT</b><small>Mass window. Class 2.</small></div>
+      <div class="box"><b>Changed analogs</b><small>Simple rules. Class 3.</small></div>
+      <div class="box"><b>Decoder (optional)</b><small>From fingerprint and formula. Class 3.</small></div>
+    </div>
+    <div class="col">
+      <div class="coltitle">3. Scores</div>
+      <div class="box"><b>Entropy similarity</b><small>Library search</small></div>
+      <div class="box"><b>Fingerprint encoder</b><small>First cut of the pool. Input for the decoder.</small></div>
+      <div class="box key"><b>Spectrum simulator</b><small>Trained on timsTOF data, all adducts. Isomer ranking.</small></div>
+    </div>
+    <div class="col">
+      <div class="coltitle">4. Decision</div>
+      <div class="box key"><b>Hit-confidence model</b><small>Probability that a library hit is correct</small></div>
+      <div class="box key"><b>Fusion ranker</b><small>Trained on out-of-fold scores. Gives one calibrated probability.</small></div>
+    </div>
+    <div class="col">
+      <div class="coltitle">5. Output</div>
+      <div class="box"><b>One list, sorted by probability</b><small>Remove duplicates with the metric key. Maximum 25.</small></div>
+    </div>
+  </div>
+</figure>
+
+<h3>Status of each part</h3>
+<div class="tablewrap"><table>
+<tr><th>Part</th><th>Class</th><th>Status</th><th>Remark</th></tr>
+<tr><td>Clean library with the metric key</td><td>All</td><td><span class="ok">Supported</span></td><td>RDKit 2026.03.3 is necessary. It cannot run on the local computer.</td></tr>
+<tr><td>Mass window, formula as a feature</td><td>2, 3</td><td><span class="ok">Supported</span></td><td>Formula accuracy on timsTOF data is not known.</td></tr>
+<tr><td>Library search score</td><td>1</td><td><span class="maybe">Open</span></td><td>Classical score, or add a learned encoder. Low effect on the score.</td></tr>
+<tr><td>Hit-confidence model</td><td>1, all</td><td><span class="ok">Supported</span></td><td>The clearest difference from the public notebooks.</td></tr>
+<tr><td>First stage for the candidate pool</td><td>2</td><td><span class="maybe">Open</span></td><td>Options A, B, C in section 5.</td></tr>
+<tr><td>Simulator trained on <code>train.parquet</code></td><td>2, 3</td><td><span class="maybe">Hypothesis</span></td><td>Strong on benchmarks. Not tested on timsTOF data.</td></tr>
+<tr><td>Fusion ranker with calibration</td><td>All</td><td><span class="ok">Supported</span></td><td>Train it on out-of-fold scores.</td></tr>
+<tr><td>Changed analogs in the last positions</td><td>3</td><td><span class="ok">Supported</span></td><td>Low cost. Expect a small gain.</td></tr>
+<tr><td>Generated-structure libraries</td><td>3</td><td><span class="maybe">Open</span></td><td>Measure recall first.</td></tr>
+<tr><td>Fingerprint-based decoder</td><td>3, 2</td><td><span class="maybe">Open</span></td><td>Depends on the quality of the fingerprint encoder.</td></tr>
+<tr><td>Popularity data</td><td>2</td><td><span class="maybe">Open</span></td><td>Weak evidence for class 2. Use a limit if you use it.</td></tr>
+<tr><td>End-to-end transformer, offline LLM</td><td>3</td><td><span class="no">Not supported</span></td><td>0% to 3% on the benchmark.</td></tr>
+</table></div>
+
+<!-- ============================================================ -->
+<h2 id="s9"><span class="n">9</span>Decisions for the owner</h2>
+
+<p>The research does not make these decisions. The evidence for the options is almost equal, or a test is necessary first.</p>
+<ol>
+  <li><b>Library search score.</b> Use a classical score only, or add a learned encoder. Experiment 1 gives the answer.</li>
+  <li><b>Simulator model.</b> Select GLACIER or ICEBERG. GLACIER is approximately eight times faster at run time. Decide the budget for training. Training on private cloud computers is permitted. <span class="tag">Host</span></li>
+  <li><b>First stage for class 2.</b> Select option A, B, or C. Decide if the simulator is used for ranking, for training data, or for the two.</li>
+  <li><b>Depth of work on class 3.</b> Stop at changed analogs, or build a decoder.</li>
+  <li><b>Popularity data.</b> Use it with a limit, or do not use it.</li>
+  <li><b>Questions to the hosts.</b> Decide if you post them. Section 11 lists the open questions.</li>
+  <li><b>Engine 1 source code.</b> It can be read only with a Kaggle account that is signed in. Decide if you want this.</li>
+</ol>
+
+<!-- ============================================================ -->
+<h2 id="s10"><span class="n">10</span>Experiments</h2>
+
+<p>These experiments answer the open decisions. The least expensive is first. Each experiment needs the official metric key. Thus, each experiment must run on Kaggle or on a Linux computer.</p>
+
+<div class="tablewrap"><table>
+<tr><th class="num">No.</th><th>Experiment</th><th>Decision that it answers</th></tr>
+<tr><td class="num">1</td><td>Use timsTOF spectra as queries. Use all spectra from other instruments as the library. Compare entropy, cosine, and DreaMS.</td><td>Library search score</td></tr>
+<tr><td class="num">2</td><td>Remove the correct structure from the library. Record the best incorrect hit. Train and calibrate the hit-confidence model.</td><td>Ranking between sources</td></tr>
+<tr><td class="num">3</td><td>Count the isomers in PubChem and COCONUT for each formula.</td><td>Is "no isomer in the databases" a signal for class 3?</td></tr>
+<tr><td class="num">4</td><td>Run the public GLACIER weights on timsTOF <code>[M+H]+</code> spectra. Then tune the model on Enveda-180 data. Run it again. Measure the gain against the ranker.</td><td>Does the simulator work on timsTOF data?</td></tr>
+<tr><td class="num">5</td><td>Measure how frequently the correct structure is in the top 100, 300, and 1,000 candidates of the first stage.</td><td>Width of the first cut</td></tr>
+<tr><td class="num">6</td><td>Measure the popularity score in groups, from well-known compounds to little-known compounds.</td><td>Popularity data</td></tr>
+<tr><td class="num">7</td><td>Make a test set by date. Use structures that came into PubChem after a cutoff date. Apply the cutoff to the pool, the analogs, and the decoder data.</td><td>True result for class 3 methods</td></tr>
+<tr><td class="num">8</td><td>Measure the similarity between predicted and true fingerprints on timsTOF structures that the model did not see.</td><td>Build the decoder, or not</td></tr>
+</table></div>
+
+<h3>Validation rules</h3>
+<ul>
+  <li>Divide the data by the metric key, across all libraries. Make sure that a held-out structure has no spectrum in the library.</li>
+  <li>Give each held-out molecule the same number of spectra as a test molecule (median 3).</li>
+  <li>Do not report a gain on the data that you used to tune the method. One participant measured a gain that was 2.8 times too high.</li>
+  <li>One test molecule has a value of approximately 0.0025 MRR. A difference below 0.005 is not reliable.</li>
+</ul>
+
+<!-- ============================================================ -->
+<h2 id="s11"><span class="n">11</span>Rules and host decisions</h2>
+
+<div class="note bad"><b>Compliance.</b>A host wrote that the last compliance check can remove a team from the leaderboard, not only from the prizes. <span class="tag">Host</span></div>
+
+<div class="tablewrap"><table>
+<tr><th>Item</th><th>Status</th><th>Basis</th></tr>
+<tr><td>NIST spectra, and all models or data made from them</td><td><span class="no">Prohibited</span></td><td>Host, thread 744470</td></tr>
+<tr><td>METLIN and vendor libraries</td><td><span class="no">Do not use</span></td><td>Host, thread 742193</td></tr>
+<tr><td>PubChem structures</td><td><span class="ok">Permitted</span></td><td>Host, thread 741857</td></tr>
+<tr><td>COCONUT</td><td><span class="ok">Permitted</span></td><td>Host, thread 743234</td></tr>
+<tr><td>ChEBI and LIPID MAPS</td><td><span class="ok">Permitted</span></td><td>Host, thread 745841</td></tr>
+<tr><td>Models trained on <code>train.parquet</code></td><td><span class="ok">Permitted</span></td><td>Host, threads 742265, 745841, 743236</td></tr>
+<tr><td>Training on private cloud computers</td><td><span class="ok">Permitted</span></td><td>Host, thread 741876</td></tr>
+<tr><td>MassSpecGym, and open models trained on it</td><td><span class="ok">Permitted</span></td><td>Host, thread 742991</td></tr>
+<tr><td>GLACIER and ICEBERG weights trained on MassSpecGym</td><td><span class="ok">Permitted</span></td><td>Host, threads 744338, 745841</td></tr>
+<tr><td>DreaMS weights</td><td><span class="ok">Permitted</span></td><td>Host, threads 745604, 745841</td></tr>
+<tr><td>CFM-ID 4 and its predicted spectra</td><td><span class="ok">Permitted</span></td><td>Host, threads 741912, 743774</td></tr>
+<tr><td>Enveda-180 Zenodo release</td><td><span class="ok">Permitted</span></td><td>Host, threads 743569, 745148</td></tr>
+<tr><td>GNPS data that was public six months before the competition</td><td><span class="ok">Permitted</span></td><td>Host, thread 745832</td></tr>
+<tr><td>FRIGID weights (CC BY-NC licence)</td><td><span class="maybe">No answer</span></td><td>Thread 746430. Train your own weights.</td></tr>
+<tr><td>ICEBERG PubChem atlas</td><td><span class="maybe">No answer</span></td><td>Thread 745134. Do not use it.</td></tr>
+<tr><td>Kaggle datasets with a non-commercial licence</td><td><span class="maybe">No answer</span></td><td>Threads 745615, 745072. Do not attach them.</td></tr>
+<tr><td>SIMBA weights, ModiFinder, MS-BART, MSNovelist</td><td><span class="no">Do not use</span></td><td>Licence is non-commercial, academic only, missing, or copyleft.</td></tr>
+</table></div>
+
+<h3>Other host statements</h3>
+<ul>
+  <li>Class 3 is not in PubChem and not in COCONUT (thread 742274).</li>
+  <li>The hosts do not give the size of each class (thread 745758).</li>
+  <li>The test data was corrected for an electron-mass error. All submissions ran again (thread 746954).</li>
+  <li>The metric removes stereochemistry before canonicalization (thread 746878).</li>
+  <li>Winner solutions must be open source (thread 743236).</li>
+</ul>
+
+<h3>Questions that only a host can answer</h3>
+<ul>
+  <li>Which libraries define class 1? Is each class 1 structure in <code>train.parquet</code>?</li>
+  <li>What are the dates of the PubChem and COCONUT copies that define class 3?</li>
+  <li>Does the hidden test have 1,500 spectra or 2,500 spectra? The data page and the press release do not agree.</li>
+  <li>Are structure-only data sets, such as the Tay library of generated structures, permitted?</li>
+</ul>
+
+<div class="note"><b>Repository documents.</b>The new host decisions are not in <code>competition.md</code> or <code>discussion.md</code>. Those files are not changed.</div>
+
+<!-- ============================================================ -->
+<h2 id="s12"><span class="n">12</span>Limits of this research</h2>
+
+<h3>Claims that the orchestrator examined at the source</h3>
+<ul>
+  <li>SpecBridge is withdrawn on arXiv (version 3, 2026-03-03).</li>
+  <li>The audit paper (arXiv 2606.19624) has 15 authors. Two of them are hosts.</li>
+  <li>The GLACIER numbers agree with Table 1 of the paper.</li>
+  <li>The MetFrag paper: the orchestrator could not read it. The class 2 agent read it through Europe PMC.</li>
+</ul>
+
+<h3>What was not read</h3>
+<ul>
+  <li>The source code of engine 1 of the public notebooks. It needs a Kaggle account that is signed in.</li>
+  <li>The Enveda-180 preprint and the MS2Mol preprint. ChemRxiv has a bot check, and the agents did not go through it.</li>
+  <li>The two recommender-system references of the seed list. One link gave error 404. One PDF had no readable text.</li>
+  <li>The DSTA report on reinforcement learning (error 403).</li>
+  <li>Most notebooks below rank 10. In the top ten, only notebook 1 was read fully. The others were compared by their code blocks and settings.</li>
+  <li>The end of some long papers. The read tool stops at 100,000 characters.</li>
+</ul>
+
+<h3>Numbers that do not agree</h3>
+<div class="tablewrap"><table>
+<tr><th>Subject</th><th>Difference</th></tr>
+<tr><td>ICEBERG on the isomer benchmark</td><td>44.4% in one paper, 36.2% in a second paper.</td></tr>
+<tr><td>Formula accuracy from MS2 data</td><td>19% to 95%, by source and data set. Not measured on timsTOF data.</td></tr>
+<tr><td>Size of the hidden test</td><td>1,500 spectra on the data page. Approximately 2,500 in the press release.</td></tr>
+<tr><td>Size of each class</td><td>Only participant estimates. The 16% for class 1 is the most reliable of them.</td></tr>
+<tr><td>Training data of MIST, msbuddy, and MIST-CF weights</td><td>Not stated by the authors. Do not use the released weights.</td></tr>
+</table></div>
+
+<!-- ============================================================ -->
+<h2 id="s13"><span class="n">13</span>Sources</h2>
+
+<p>The three class reports contain the full source tables with the read status of each source. This section lists the most important sources and the status of each seed link.</p>
+
+<h3>Most important sources</h3>
+<div class="tablewrap"><table>
+<tr><th>Source</th><th>Why it is important</th></tr>
+<tr><td><a href="https://arxiv.org/abs/2606.19624">MassSpecGym in the Wild</a> (ICML 2026)</td><td>Audit by the benchmark authors and two hosts. Corrects many published numbers.</td></tr>
+<tr><td><a href="https://arxiv.org/abs/2606.29161">GLACIER</a> and <a href="https://www.biorxiv.org/content/10.1101/2025.05.28.656653v1">ICEBERG 2.0</a></td><td>The best spectrum simulators. Code: <a href="https://github.com/coleygroup/ms-pred">ms-pred</a>, MIT licence.</td></tr>
+<tr><td><a href="https://proceedings.mlr.press/v306/bohde26a.html">FRIGID</a> (ICML 2026)</td><td>The best peer-reviewed generator. Code is Apache-2.0. Weights are non-commercial.</td></tr>
+<tr><td><a href="https://arxiv.org/abs/2602.16507">De Waele et al.</a></td><td>Controlled comparison of contrastive and fingerprint losses.</td></tr>
+<tr><td><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC11492813">Li et al., spectral entropy</a></td><td>The reference for the library search score.</td></tr>
+<tr><td><a href="https://www.biorxiv.org/content/10.64898/2026.05.23.724673v1.full">TIMS-Bench</a> (Enveda)</td><td>How the hosts annotate timsTOF data. Its library file contains NIST23. Do not use that file.</td></tr>
+<tr><td><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC11285329/">matchms library cleaning</a></td><td>Steps and counts for library cleaning.</td></tr>
+<tr><td><a href="https://fiehnlab.ucdavis.edu/casmi/casmi-2022-results">CASMI 2022 results</a></td><td>The nearest earlier contest to class 2.</td></tr>
+<tr><td><a href="https://arxiv.org/abs/2607.23607">MS-GPT</a>, <a href="https://arxiv.org/abs/2607.04774">MARLIN</a>, <a href="https://arxiv.org/html/2508.04180">MIST + MolForge</a></td><td>The decoder family. MARLIN is the only one tested without the true formula.</td></tr>
+<tr><td><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC10199072/">Tay et al. 2023</a></td><td>67 million generated natural-product-like structures.</td></tr>
+<tr><td><a href="https://www.kaggle.com/code/dmitriigluzdov/casmi-26-from-spectra-to-structures">Notebook by dmitriigluzdov</a></td><td>The public notebook with the best documentation and a real validation procedure.</td></tr>
+</table></div>
+
+<h3>Status of the seed list</h3>
+<div class="tablewrap"><table>
+<tr><th>Seed</th><th>Read status</th><th>Result</th></tr>
+<tr><td>MassSpecGym</td><td>Read</td><td>Two adducts only. Later numbers are corrected by the audit.</td></tr>
+<tr><td>CASMI 2016</td><td>Read</td><td>30% top-1 without metadata, 70% with metadata. A host won one category.</td></tr>
+<tr><td>CASMI 2012 review</td><td>Read in part</td><td>Library search was the best method for compounds in a library.</td></tr>
+<tr><td>FingerID on CASMI</td><td>Read</td><td>Historical. No new result.</td></tr>
+<tr><td>MIST-CF</td><td>Read</td><td>74.1% formula accuracy on one data set, 50.5% on MassSpecGym.</td></tr>
+<tr><td>"What are we optimizing for?"</td><td>Read</td><td>Best contrastive loss gets 13.6% on isomers.</td></tr>
+<tr><td>JESTR</td><td>Read</td><td>11.8% on isomers.</td></tr>
+<tr><td>SpecBridge</td><td>Read</td><td><span class="no">Withdrawn.</span> Do not use its numbers.</td></tr>
+<tr><td>DreaMS</td><td>Read</td><td>Permitted. Use two weight files only.</td></tr>
+<tr><td>Spectral entropy</td><td>Read</td><td>Best classical score.</td></tr>
+<tr><td>MetFrag relaunched</td><td>Read in part</td><td><span class="ok">Seed note confirmed.</span> Formula filters can remove the correct candidate.</td></tr>
+<tr><td>MetFrag with statistical learning</td><td>Summary only</td><td>5 to 21 correct on CASMI 2016.</td></tr>
+<tr><td>OTTO article, RecTour 2024</td><td><span class="no">Not read</span></td><td>Link error and unreadable PDF.</td></tr>
+<tr><td>DiffMS</td><td>Read</td><td>2.3% top-1. Replaced by newer methods.</td></tr>
+<tr><td>FRIGID</td><td>Read</td><td>18.3% top-1. The reference method.</td></tr>
+<tr><td>FOAM</td><td>Read</td><td>Finds the answer but cannot put it first.</td></tr>
+<tr><td>ICEBERG</td><td>Read in part</td><td>Code supports nine of the ten test adducts.</td></tr>
+<tr><td>MSNovelist</td><td>Read</td><td>Historical. Licence and dependencies prevent use.</td></tr>
+<tr><td>Test-time tuned language models</td><td>Read</td><td>2.8% top-1. Training data has a NIST origin.</td></tr>
+<tr><td>MS-BART</td><td>Read</td><td>1.1% top-1. No licence.</td></tr>
+<tr><td>Dual-stream line graph diffusion</td><td>Read</td><td>23.9% reported, but not verified.</td></tr>
+<tr><td>LLM with reasoning steps</td><td>Read</td><td>0.0%.</td></tr>
+<tr><td>DeepSPInN, Spectra to Structure, MolRGen</td><td>Abstract only</td><td>Not for MS/MS data. Seed note confirmed.</td></tr>
+<tr><td>DSTA report</td><td><span class="no">Not read</span></td><td>Error 403.</td></tr>
+<tr><td>COCONUT 2.0</td><td>Read</td><td>Permitted by a host.</td></tr>
+<tr><td>FlexMS</td><td>Read in part</td><td>The NIST20 statement of the seed note was not found.</td></tr>
+<tr><td>Launch announcement</td><td>Read</td><td>Gives approximately 2,500 spectra.</td></tr>
+<tr><td>Kaggle thread 745070</td><td>Read</td><td>An idea only. No score. The images are not readable as text.</td></tr>
+</table></div>
+
+<footer>
+  <p>Research files: <a href="README.md">README.md</a> (synthesis), <a href="class-1-public-spectra.md">class 1</a>, <a href="class-2-known-structure.md">class 2</a>, <a href="class-3-novel-structure.md">class 3</a>.</p>
+  <p>To make a PDF, open this file in a browser and print it to PDF.</p>
+</footer>
+
+</div>
+</body>
+</html>

@@ -11,7 +11,7 @@ _E = html.escape
 
 GROUPS = [
     ("Experiment harness", ["exp_readme"]),
-    ("Feature charter and logs", ["ledger_md", "loose_md", "claims_md"]),
+    ("Feature charter and logs", ["ledger_md", "loose_md", "claims_md", "open_issues"]),
     ("Family reports", ["f1", "f2", "f3cs", "f3cf", "f4", "f5"]),
     ("Earlier research (main checkout)", ["res_readme", "res_c1", "res_c2", "res_c3", "ext_data"]),
     ("Competition documents", ["agents", "competition", "main_competition", "data", "main_data", "discussion", "main_discussion"]),

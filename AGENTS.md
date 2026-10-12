@@ -10,6 +10,9 @@ This repository holds reference documents, a data manifest, the engineered-featu
 - [data.md](data.md): schemas, local data, licences, preprocessing caveats, Kaggle notebook paths.
 - [discussion.md](discussion.md): participant observations. These are leads to test, not rules or reproduced results.
 - [data-manifest.json](data-manifest.json): hashes, sizes, and schemas of the downloaded files as of 2026-09-29.
+- [external-data.md](external-data.md): external sources downloaded into ignored `data/<source>/` or rejected, with licence, instrument, measured overlap with training, and hashes in [external-data-manifest.json](external-data-manifest.json).
+- [Research/README.md](Research/README.md): research synthesis for the three novelty classes, with one report per class beside it. Reading only; no number there is a measurement of ours.
+- [OPEN_ISSUES.md](OPEN_ISSUES.md): decisions the owner has left open. Check it before changing anything it names.
 
 Read the section a task needs rather than every document.
 
@@ -26,6 +29,7 @@ Read the section a task needs rather than every document.
 - Competition data is CC BY-NC 4.0 and must not be redistributed. It stays in ignored `data/raw/`; never commit it or derived copies of it.
 - Competition code may be shared publicly only on Kaggle's forums or notebooks, and never privately outside the team. Keep this repository private once it contains code, and ask the owner before making anything public.
 - Open-source code used in a submission must carry an OSI-approved licence that permits commercial use. Check the licence of any tool or model before depending on it.
+- The host has ruled that NIST spectra, and any model or dataset trained on or derived from them, disqualify a solution. External data must be freely and publicly available under terms that allow commercial use and redistribution; non-commercial data makes a solution ineligible to win. Record a source's licence and overlap with training in [external-data.md](external-data.md) before using it, and check the [host rulings](competition.md#host-clarification-read-on-2026-10-08) first.
 - Five submissions per day, two final selections. Submitting is the owner's decision; do not submit or spend a submission slot without being asked.
 
 ## Working here
