@@ -1,0 +1,47 @@
+# Overrides for `python -m experiments smoke`: every stage at toy scale on CPU builds.
+# The smoke test writes its own config from this file plus the paths it creates; nothing here is a
+# setting to tune, and no number the smoke run prints is a result.
+run_name: smoke
+workers:
+  keys: 3
+  features: 3
+  train_threads: 4
+queries:
+  n_e180_random: 40
+  n_e180_xref: null
+split:
+  n_folds: 3
+  holdout_fraction: {np: 0.0, e180_xref: 0.2, e180: 0.2}
+pools:
+  max_train: 12
+  max_coconut: 10
+  n_pubchem: 14
+  pubchem_max_lines: 2500000
+  coconut_max_rows: 150000
+features:
+  chunk_groups: 16
+train:
+  seeds: [11, 23]
+  xgb: {rounds: 120, early_stopping: 25, max_depth: 4, eta: 0.1, min_child_weight: 1.0, max_bin: 64}
+  lgb: {rounds: 120, early_stopping: 25, num_leaves: 15, min_data_in_leaf: 5, learning_rate: 0.1, max_bin: 63}
+  hgb: {max_iter: 60, check_every: 20, min_samples_leaf: 10, learning_rate: 0.1}
+evaluate:
+  bootstrap: 300
+  min_molecules: 10
+ablate:
+  seeds: [11]
+  quick:
+    seeds: [11]
+    sets: [families]
+    folds: [1, 2]
+# toy slice of train.parquet (rows are cut by experiments/smoke.py; counts are structures)
+smoke:
+  n_np_clean: 30          # natural-product structures outside the development sample
+  n_np_dev: 10            # inside it: exercises the train-only rule
+  n_e180_xref: 14         # Enveda-180 structures with spectra in another source library
+  n_e180: 40
+  n_e180_dev: 6
+  window_ppm: 12.0
+  max_candidates_per_query: 18
+  n_background: 250
+  max_rows_per_structure_and_library: 6

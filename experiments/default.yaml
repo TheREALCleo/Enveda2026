@@ -1,0 +1,172 @@
+# Experiment harness: documented defaults.
+#
+# Every stage reads this file first, then deep-merges the file given with --config on top of it,
+# so a run's own config only needs the keys it changes. Run from the repository root:
+#
+#     python -m experiments doctor                # 1  environment, hashes, GPU, worker counts
+#     python -m experiments keys                  # 2  official metric key for every training structure
+#     python -m experiments split                 # 3  queries, folds, final holdout
+#     python -m experiments pools                 # 4  candidate database index and one pool per molecule
+#     python -m experiments library               # 5  F5 Library and F3 PriorTables over all of training
+#     python -m experiments features              # 6  the 426 features per (molecule, regime, candidate)
+#     python -m experiments train                 # 7  full model, cross-fitted, several seeds
+#     python -m experiments evaluate              # 8  MRR@25 tables, intervals, class blends
+#     python -m experiments ablate --plan         # 9  count the models and time one before starting
+#     python -m experiments ablate
+#     python -m experiments report                # 10 CSV tables and report.html
+#     python -m experiments smoke                 # 11 everything above at toy scale (run this first)
+#
+# `python -m experiments <stage> --help` documents each stage. Every stage is resumable: finished
+# chunks stay on disk and a rerun skips them.
+#
+# Estimates marked (est.) are for the training laptop (24 cores, 32 GB, RTX 5070 Ti 12 GB) and were
+# scaled from toy runs on a 4-core machine (up to a 185 k-row library); nothing was run at full scale.
+# Each stage prints its real rate and time left, and `doctor` and `ablate --plan` measure before you commit.
+
+run_name: main
+seed: 20261011                # every random choice derives from this and a stable id
+
+paths:
+  # Relative paths resolve against the repository root. Environment variables win over this file:
+  # ENVEDA_WORK, ENVEDA_RAW_DIR, ENVEDA_PUBCHEM_DIR, ENVEDA_COCONUT_DIR, ENVEDA_CAND_DB.
+  work: data/experiments/main # all outputs (git-ignored; derived competition data, never commit)
+  raw: null                   # train.parquet; null = features.common.paths.raw_dir()
+  pubchem: null               # CID-SMILES.gz, CID-Mass.gz; null = <raw>/../pubchem
+  coconut: null               # coconut_csv-*.zip; null = <raw>/../coconut
+  cand_db: null               # candidate index, about 12 GB for all of PubChem (est.); null = <work>/../cand_db
+  dev_sample_labels: null     # data/fe_sample/query_labels.parquet; null = use it if present, else
+                              # re-derive the 400 development-sample structures from train.parquet
+
+workers:
+  keys: auto                  # RDKit only, about 0.2 GB each: physical cores - 1
+  features: auto              # see doctor: min(cores - 1, (free GB - 6) / 1.2); 0.5 to 1 GB private each (est.)
+  train_threads: auto         # CPU threads for LightGBM, HistGradientBoosting and the XGBoost CPU fallback
+
+chem:
+  # SMILES handed to the feature code for every candidate, whatever database it came from.
+  #   canonical  the metric's own canonical tautomer, stereo removed (free: it is a by-product of the key).
+  #              One form for truth and decoys alike, so "written the way training writes it" cannot
+  #              mark the truth. The F5 library fingerprints and the F3 prior tables use the same form.
+  #   stored     the SMILES as each source stores it (what the 400-molecule sample was verified on).
+  representation: canonical
+
+tolerance:                    # ledger item 7; MassTol defaults. Changing these changes every family but F3-cs.
+  fragment_ppm: 10.0
+  fragment_abs: 0.003
+
+queries:
+  sources: [enveda-180, enveda-np-examples]   # the two timsTOF sources
+  instrument: timsTOF
+  mass_range: [157.0, 1159.0]                 # neutral mass range the hosts give for the hidden test
+  max_abs_precursor_error_ppm: 20.0           # the hosts removed test spectra whose precursor disagrees with
+  min_base_peak: 1000.0                       # the structure, and spectra with a raw base peak under 1,000
+  n_e180_random: 10000        # Enveda-180 structures without a spectrum in any other source library
+  n_e180_xref: null           # Enveda-180 structures with one (2,258 exist); null = all of them
+  # Spectra per pseudo-molecule: drawn from this distribution over 1..16 (median 3, mean 3.7, as the
+  # hosts describe the hidden test), then capped by what the structure has.
+  spectra_count_probs: [0.20, 0.22, 0.18, 0.12, 0.08, 0.06, 0.04, 0.03, 0.02, 0.015, 0.01, 0.008, 0.006, 0.005, 0.003, 0.003]
+
+split:
+  n_folds: 5                  # cross-validation folds 1..n; fold 0 is the final holdout; fold -1 is train-only
+  # The 400 development-sample molecules: the feature families chose their matching settings and pruned
+  # their features using diagnostics on them, though no model was ever fitted to them.
+  #   score_flagged  cross-validated like the others, but reported only in their own strata np_dev and
+  #                  e180_dev, never pooled into np, e180, e180_xref or all. A gain seen only there is an
+  #                  upper bound; no gain even there is good evidence that a set does not help.
+  #   train_only     fold -1: trained on, never scored.
+  # Early stopping reads clean molecules only in both modes, the holdout never holds a development-sample
+  # molecule, and the folds of all other molecules are the same in both (see experiments/train.py).
+  dev_sample: score_flagged
+  group_by: structure         # structure = metric key; scaffold = Murcko scaffold (scaffold-disjoint folds)
+  holdout_fraction:           # share of each stratum set aside in fold 0, which no tuning ever scores
+    np: 0.0                   # 45 clean natural-product structures exist; all of them go to cross-validation
+    e180_xref: 0.15
+    e180: 0.15
+
+pools:
+  window_ppm: 10.0            # around the neutral mass estimated from the spectra (never from the label)
+  max_train: 30               # training structures in the window (all of them have reference spectra)
+  max_coconut: 30             # COCONUT structures in the window
+  n_pubchem: 60               # PubChem structures in the window, drawn uniformly over distinct 2D structures
+  pubchem_oversample: 1.3     # drawn before key deduplication, trimmed to n_pubchem after it
+  index_mass_range: [100.0, 1500.0]
+  allowed_elements: [C, H, N, O, P, S, F, Cl, Br, I, B, Si, Se]
+  drop_charged: true          # records with a net formal charge
+  drop_multicomponent: true   # salts and mixtures: a '.' in the SMILES
+  drop_isotope_labelled: true # an isotope number in a bracket atom, or D/T in the formula
+  max_heavy_atoms: 120        # the fragmenter returns NaN above this
+  pubchem_max_lines: null     # smoke test only: read this many lines of each PubChem file
+  coconut_max_rows: null      # smoke test only
+
+library:
+  mmap: true                  # workers map the library arrays instead of copying them
+  build_priors: true
+
+features:
+  regimes: [class2, class1_strict]   # class1_strict rows are built only where the truth has a reference
+                                     # spectrum from a source library other than the query's own
+  electron_offset: auto       # auto = measured once from all query spectra (label-free); or 0.0 / 1.0
+  priors: true                # the four cs_prior_ columns: 20 ms per pair on one laptop core (measured), half the stage
+  chunk_groups: 32            # (molecule, regime) groups per resumable chunk
+
+train:
+  model: xgb                  # xgb (GPU, primary) | lgb (CPU cross-check) | hgb (CPU, pointwise cross-check)
+  seeds: [11, 23, 37, 41, 53]
+  feature_set: all            # a set name from `python -m experiments ablate --list-sets`
+  relative_views: []          # any of z, pct, gap: within-molecule views of candidate and pair features
+  regime_weight: {class2: 1.0, class1_strict: 1.0}   # weight of a (molecule, regime) group in training
+  stratum_weight: {np: 1.0, e180_xref: 1.0, e180: 1.0}   # multiplies it; raise np to lean on the 245 natural products
+                                                         # (np_dev and e180_dev take the weights of np and e180)
+  drop_heldout_candidates: true   # training rows whose candidate is the truth of a held-out molecule are removed
+  gpu_memory_budget_gb: 9.0   # of the 12 GB card; the rest is for histograms, gradients and the desktop
+  xgb:
+    objective: "rank:ndcg"    # LambdaMART; rank:map and rank:pairwise are the alternatives
+    lambdarank_pair_method: topk
+    lambdarank_num_pair_per_sample: 25
+    eta: 0.05
+    max_depth: 6
+    min_child_weight: 2.0
+    subsample: 0.8
+    colsample_bytree: 0.6
+    reg_lambda: 2.0
+    max_bin: 256
+    rounds: 2000
+    early_stopping: 100
+  lgb:
+    objective: lambdarank
+    lambdarank_truncation_level: 25
+    learning_rate: 0.05
+    num_leaves: 63
+    min_data_in_leaf: 40
+    feature_fraction: 0.6
+    bagging_fraction: 0.8
+    bagging_freq: 1
+    lambda_l2: 2.0
+    max_bin: 255
+    rounds: 2000
+    early_stopping: 100
+  hgb:                        # the public second engine: depth 6, 500 iterations, rate 0.03, leaf 80.
+    max_depth: 6              # Deterministic (no sampling), so one seed is trained whatever train.seeds says.
+    learning_rate: 0.1
+    min_samples_leaf: 80
+    max_iter: 300
+    check_every: 25           # the number of iterations is chosen on the early-stopping fold at these steps
+
+evaluate:
+  k: 25
+  bootstrap: 2000
+  ci: 0.95
+  noise_floor: 0.005          # discussion.md: differences under about 0.005 are noise
+  min_molecules: 30           # no verdict on fewer molecules than this
+  class1_shares: [0.10, 0.25, 0.40]
+  class3_shares: [0.0, 0.2, 0.4]
+
+ablate:
+  seeds: [11, 23, 37]
+  base: ["group:f4_pm.mass", "group:f4_pm.isotope"]   # the small base every set is added to
+  sets: [families, cross]     # families | cross | groups | all, or explicit set names
+  protocols: [add_one, leave_one_out, cumulative, views]
+  quick:                      # ablate --quick
+    seeds: [11]
+    sets: [families]
+    folds: [1, 2]
