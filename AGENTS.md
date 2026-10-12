@@ -2,7 +2,7 @@
 
 Kaggle code competition: predict one ranked list of up to 25 molecular structures (SMILES) per molecule from LC-MS/MS spectra. Final submission deadline is December 14, 2026, 23:59 UTC.
 
-This repository currently holds reference documents and a data manifest. There is no model pipeline, scorer, or test suite yet, so there are no build or test commands to run.
+This repository holds reference documents, a data manifest, the engineered-feature code under `features/` (start with [features/LEDGER.md](features/LEDGER.md)), and the experiment harness under `experiments/` that tests those features on held-out molecules (start with [experiments/README.md](experiments/README.md); `python -m experiments --help` lists the stages). There is no submission pipeline yet, and no model has been trained at full scale. Run the tests with `python -m pytest features experiments -q` and the ledger check with `python -m features.tools.build_ledger --check`, from the repository root, in a Python environment that has RDKit 2026.03.3.
 
 ## Where to look
 
