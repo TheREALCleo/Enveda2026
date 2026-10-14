@@ -203,6 +203,11 @@ def _fit_hgb(p, xtr, ytr, gtr, wtr, xes, yes, ges, predict, seed, threads, devic
     clf = HistGradientBoostingClassifier(max_depth=int(p["max_depth"]), learning_rate=float(p["learning_rate"]),
                                          min_samples_leaf=int(p["min_samples_leaf"]), max_iter=int(p["max_iter"]),
                                          early_stopping=False, random_state=int(seed))
+    # A column that is NaN in every training row cannot split, and scikit-learn 1.9 fails while binning it
+    # (sliding_window_view over zero distinct values), so drop it from every matrix; the model is unchanged.
+    keep = ~np.isnan(np.asarray(xtr, dtype=np.float32)).all(axis=0)
+    if not keep.all():
+        xtr, xes, predict = xtr[:, keep], xes[:, keep], [x[:, keep] for x in predict]
     clf.fit(xtr, ytr.astype(np.int8), sample_weight=row_w)
     n_iter, every = int(clf.n_iter_), int(p["check_every"])
     best, best_mrr = n_iter, -1.0

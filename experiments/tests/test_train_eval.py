@@ -110,6 +110,18 @@ def test_each_ranker_learns_and_is_cross_fitted(model, data, cfg, tmp_path):
         train.run_experiment(data, cfg, f"t-{model}", FEATS[:3], model, [1], tmp_path, device="cpu", threads=2)
 
 
+@pytest.mark.parametrize("model", rankers.MODELS)
+def test_each_ranker_survives_a_column_that_is_nan_in_every_training_row(model, data, cfg):
+    r = train.fold_rows(data, 1, 2, True)
+    x = data.x.copy()
+    x[r["train"], 2] = np.nan                                       # what a small fold did to HGB in the smoke run
+    gtr, ges = train.group_sizes(data.gcode[r["train"]]), train.group_sizes(data.gcode[r["es"]])
+    y = data.meta.is_true.to_numpy(np.float32)
+    fit = rankers.fit_predict(model, dict(cfg["train"][model]), x[r["train"]], y[r["train"]], gtr, None,
+                              x[r["es"]], y[r["es"]], ges, [x[r["test"]]], seed=1, threads=2)
+    assert len(fit.scores[0]) == len(r["test"]) and np.isfinite(fit.scores[0]).all()
+
+
 def test_final_scores_only_the_holdout_and_averages_the_models(data, cfg, tmp_path):
     train.run_experiment(data, cfg, "t-final", FEATS, "lgb", [1], tmp_path, device="cpu", threads=2, final=True)
     pred = pd.read_parquet(tmp_path / "t-final" / "pred_final.parquet")
