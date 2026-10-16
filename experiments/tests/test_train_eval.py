@@ -234,3 +234,57 @@ def test_scaffold_breakdown(cfg):
     assert allrows.to_dict() == {"acyclic": 4, "seen in training queries": 16, "new to the ranker, in the library": 10,
                                  "new everywhere": 10}
     assert t[t.stratum == "all"].n_molecules.sum() == 40
+
+
+def _truth_first(data):
+    """The same synthetic table with every group's truth moved to its first row, as the pools stage writes it."""
+    m = data.meta.assign(_row=np.arange(len(data.meta)))
+    order = m.sort_values(["group_id", "is_true"], ascending=[True, False], kind="stable")._row.to_numpy()
+    order = np.concatenate([order[m.group_id.iloc[order].to_numpy() == g] for g in pd.unique(m.group_id)])
+    return m.iloc[order].drop(columns="_row").reset_index(drop=True), data.x[order].copy()
+
+
+def test_shuffle_within_groups_keeps_rows_aligned_and_groups_contiguous(data):
+    meta, x = _truth_first(data)
+    assert meta.groupby("group_id", sort=False).head(1).is_true.all()
+    tag = np.arange(len(meta), dtype=np.float32)
+    x = np.column_stack([x, tag])
+    m2, x2 = train.shuffle_within_groups(meta.copy(), x.copy(), seed=7)
+    d2 = train.make_data(m2, x2[:, :-1], FEATS)                     # contiguous groups, one truth each
+    assert (meta.cand_key.to_numpy()[x2[:, -1].astype(int)] == m2.cand_key.to_numpy()).all()
+    assert list(pd.unique(m2.group_id)) == list(pd.unique(meta.group_id))
+    assert m2.groupby("group_id", sort=False).head(1).is_true.mean() < 0.5
+    m3, x3 = train.shuffle_within_groups(meta.copy(), x.copy(), seed=7)
+    assert (x3[:, -1] == x2[:, -1]).all()                             # deterministic for a seed
+    assert len(d2.groups) == meta.group_id.nunique()
+
+
+def test_row_order_changes_the_signature_only_when_shuffled(data, cfg):
+    cols = FEATS
+    stored = train.signature(cfg, "xgb", cols, [], data)
+    d = train.make_data(data.meta, data.x, FEATS, plan_id=data.plan_id)
+    d.row_order = "shuffled"
+    assert train.signature(cfg, "xgb", cols, [], d) != stored
+    d.row_order = "stored"
+    assert train.signature(cfg, "xgb", cols, [], d) == stored
+
+
+def test_truth_first_order_inflates_tied_early_stopping_and_shuffling_removes_it(data, cfg):
+    """A no-signal model ties its scores; with the truth first the library's MAP@25 reads ties as hits."""
+    meta, x = _truth_first(data)
+    x = x.copy()
+    x[:, 0] = np.where(np.isnan(x[:, 0]), np.nan, 0.0)              # remove the only informative column
+    x[:, 1:] = np.round(x[:, 1:])                                   # coarse noise: many ties
+    stored = train.make_data(meta, x, FEATS, plan_id="synthetic")
+    m2, x2 = train.shuffle_within_groups(meta.copy(), x.copy(), seed=3)
+    shuffled = train.make_data(m2, x2, FEATS, plan_id="synthetic")
+    p = dict(cfg["train"]["xgb"], rounds=40, early_stopping=40)
+    es_metric = {}
+    for name, d in (("stored", stored), ("shuffled", shuffled)):
+        r = train.fold_rows(d, 1, 2, True)
+        y = d.meta.is_true.to_numpy(np.float32)
+        fit = rankers.fit_predict("xgb", p, d.x[r["train"]], y[r["train"]], train.group_sizes(d.gcode[r["train"]]), None,
+                                  d.x[r["es"]], y[r["es"]], train.group_sizes(d.gcode[r["es"]]), [], seed=1, threads=1,
+                                  device="cpu", log=lambda *_: None)
+        es_metric[name] = fit.es_metric
+    assert es_metric["stored"] > es_metric["shuffled"] + 0.05       # ties credited to the first row (0.42 vs 0.31 measured)

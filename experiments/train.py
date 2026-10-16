@@ -85,6 +85,7 @@ class Data:
     groups: pd.DataFrame          # one row per group: group_id, molecule_id, regime, stratum, fold, role, start, size
     plan_id: str = ""
     col: dict = field(default_factory=dict)
+    row_order: str = "stored"
 
     def __post_init__(self):
         self.col = {n: i for i, n in enumerate(self.names)}
@@ -110,13 +111,38 @@ def make_data(meta: pd.DataFrame, x: np.ndarray, names, plan_id: str = "") -> Da
     return Data(meta.reset_index(drop=True), x, list(names), codes, groups, plan_id)
 
 
-def load_data(paths, names=None) -> Data:
+ROW_ORDERS = ("shuffled", "stored")
+
+
+def shuffle_within_groups(meta: pd.DataFrame, x: np.ndarray, seed: int, block: int = 32):
+    """Rows put in a random order inside each (molecule, regime) group; groups keep their order.
+
+    The pools stage writes the truth first in every group. Rankers break score ties by row order, so
+    with the stored order an early-stopping metric credits a barely trained model whose scores tie
+    with a hit it did not earn (measured on the 2026-10-15 run: the 12-feature base model read 0.88
+    on early stopping against 0.12 out of fold, and stopped after one round). The matrix is permuted
+    in column blocks to keep the extra memory small.
+    """
+    codes = pd.factorize(meta.group_id.to_numpy(), sort=False)[0]
+    rng = np.random.default_rng(util.stable_seed(seed, "row_order"))
+    order = np.lexsort((rng.random(len(meta)), codes))
+    for b in range(0, x.shape[1], block):
+        x[:, b:b + block] = x[order, b:b + block]
+    return meta.iloc[order].reset_index(drop=True), x
+
+
+def load_data(paths, names=None, row_order: str = "shuffled", seed: int = 0) -> Data:
     t0 = time.time()
+    if row_order not in ROW_ORDERS:
+        raise ValueError(f"train.row_order must be one of {ROW_ORDERS}")
     meta, x, names = load_features(paths, names)
+    if row_order == "shuffled":
+        meta, x = shuffle_within_groups(meta, x, seed)
     plan = util.read_json(paths.work / "features" / "plan.json", {}) or {}
     data = make_data(meta, x, names, plan.get("plan_id", ""))
+    data.row_order = row_order
     util.log(f"train: {len(meta):,} pair rows, {len(data.groups):,} groups, {x.shape[1]} features loaded in "
-             f"{util.fmt_seconds(time.time() - t0)} ({x.nbytes / 2 ** 30:.2f} GB)")
+             f"{util.fmt_seconds(time.time() - t0)} ({x.nbytes / 2 ** 30:.2f} GB), rows {row_order} inside groups")
     return data
 
 
@@ -220,9 +246,13 @@ def build_matrix(data: Data, features, views=()):
 
 def signature(cfg, model: str, columns, views, data: Data, dev_mode: str = "score_flagged") -> str:
     t = cfg["train"]
-    return util.stable_hash(model, sorted(dict(t[model]).items()), list(columns), list(views),
-                            sorted(dict(t["regime_weight"]).items()), sorted(dict(t.get("stratum_weight") or {}).items()),
-                            bool(t["drop_heldout_candidates"]), data.plan_id, dev_mode, n=12)
+    parts = [model, sorted(dict(t[model]).items()), list(columns), list(views),
+             sorted(dict(t["regime_weight"]).items()), sorted(dict(t.get("stratum_weight") or {}).items()),
+             bool(t["drop_heldout_candidates"]), data.plan_id, dev_mode]
+    order = getattr(data, "row_order", "stored")
+    if order != "stored":                 # fits made on the stored order keep the signature they were saved with
+        parts.append(f"row_order={order}")
+    return util.stable_hash(*parts, n=12)
 
 
 def dev_mode_of(cfg, override=None) -> str:
@@ -304,6 +334,9 @@ def run_experiment(data: Data, cfg, name: str, features, model: str, seeds, out_
             util.log(f"{label or name}: {'final, es fold' if final else 'fold'} {k} seed {s}: {fit.best_iter} rounds, "
                      f"early-stopping MRR@25 {fit.es_metric:.4f}, {fit.seconds:.1f} s on {fit.device}"
                      + (f" ({fit.note})" if fit.note else ""))
+            if fit.best_iter <= 2:
+                util.log(f"{label or name}: WARNING fold {k} seed {s} stopped after {fit.best_iter} rounds: the model is barely "
+                         "trained and comparisons that use it do not measure its features (experiments/ANALYSIS.md)")
             info = {"name": name, "signature": sig, "model": model, "params": mparams, "features": list(features),
                     "n_columns": len(columns), "views": list(views), "fits": fits, "plan_id": data.plan_id,
                     "regime_weight": dict(tcfg["regime_weight"]), "stratum_weight": dict(tcfg.get("stratum_weight") or {}),
@@ -375,7 +408,7 @@ def run(cfg, model=None, feature_set=None, name=None, seeds=None, final=False, c
     name = name or (f"full-{model}" if feature_set == "all" else f"{sets.slug(feature_set)}-{model}") + ("-views" if views else "")
     threads = cfgmod.train_threads(cfg)
     device, probe = rankers.resolve_device(model, threads, want_gpu=not cpu, log=util.log)
-    data = load_data(paths)
+    data = load_data(paths, row_order=tcfg.get("row_order", "shuffled"), seed=int(cfg["seed"]))
     feats = sets.features_of(feature_set)
     dev_groups = data.groups[data.groups.dev]
     scored_dev = int((dev_groups.fold >= 1).sum()) if dev_mode == "score_flagged" else 0

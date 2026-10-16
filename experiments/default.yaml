@@ -118,6 +118,10 @@ train:
   stratum_weight: {np: 1.0, e180_xref: 1.0, e180: 1.0}   # multiplies it; raise np to lean on the 245 natural products
                                                          # (np_dev and e180_dev take the weights of np and e180)
   drop_heldout_candidates: true   # training rows whose candidate is the truth of a held-out molecule are removed
+  row_order: shuffled         # shuffled | stored. The pools stage writes the truth first in every group and the rankers
+                              # break score ties by row order, so with `stored` early stopping credits tied scores as hits
+                              # and keeps barely trained models (experiments/ANALYSIS.md). `stored` reproduces the
+                              # 2026-10-15 run; a changed order changes the experiment signature.
   gpu_memory_budget_gb: 9.0   # of the 12 GB card; the rest is for histograms, gradients and the desktop
   xgb:
     objective: "rank:ndcg"    # LambdaMART; rank:map and rank:pairwise are the alternatives

@@ -190,7 +190,7 @@ def run(cfg, model=None, protocols=None, set_kinds=None, quick=False, plan_only=
     set_kinds = set_kinds or q.get("sets") or acfg["sets"]
     threads = cfgmod.train_threads(cfg)
     device, probe_gpu = rankers.resolve_device(model, threads, want_gpu=not cpu, log=util.log)
-    data = load_data(paths)
+    data = load_data(paths, row_order=cfg["train"].get("row_order", "shuffled"), seed=int(cfg["seed"]))
     all_folds = cv_folds(data)
     folds = [int(f) for f in q.get("folds", all_folds) if int(f) in all_folds] if quick else all_folds
     plan = build_plan(cfg, model, protocols, set_kinds)
