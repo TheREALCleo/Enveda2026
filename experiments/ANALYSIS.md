@@ -139,6 +139,10 @@ Two consequences:
 
 The class-2 pools carry a structural tell: the truth is the only candidate that is a training structure and has no visible reference spectrum. Ranking on exactly that scores 1.000 in every stratum [measured]. No ranker feature holds `in_train`. The priors still recover much of the tell on E180, without a spectrum: a structure whose many close analogues are training structures with spectra, while it has none, is the hidden truth. On NP-45 the same columns reach 0.369, and in class1_strict the truth's 176 public spectra make it stand out (0.78). Read the "all molecules" panel as an upper bound shaped by E180 library structure, not as test-like. The class-2 tell matters only if the hidden class-2 molecules lack that analogue structure, which nobody can check from here.
 
+One prior carries most of this. Ranking each class-2 pool by `cs_prior_max_tanimoto` (Tanimoto similarity to the nearest training structure, truth hidden), with candidates that have no visible reference spectrum first, scores 0.529 on NP-45 and 0.297 on all molecules, and needs no model [measured; fixed rule, ties averaged].
+- No other single prior reaches 0.09 on either panel.
+- The 45 clean natural products are "common natural products" with many public relatives in the training libraries. A class-2 test molecule has, by definition, no public spectra of its own, and probably fewer relatives that do [guess]. So the priors' NP-45 remove-one value (+0.090, Holm p 0.006 [measured]) is likely an overestimate of their value on the test.
+
 **What the full model puts above the truth** [measured, five-seed mean scores]. In NP-45 class2 pools, 1.47 decoys per molecule outrank the truth. 98.5% of those are COCONUT members: a COCONUT-tier decoy outranks the truth 5.3% of the time, a PubChem decoy 0.04%. In E180 pools 0.12 decoys per molecule outrank the truth, and 21% of those are COCONUT members.
 
 ## Part 1(c): contribution per family
