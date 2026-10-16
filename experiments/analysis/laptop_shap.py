@@ -116,6 +116,7 @@ def main() -> int:
     ap.add_argument("--device", default="cuda")
     ap.add_argument("--threads", type=int, default=0, help="0 = physical cores")
     ap.add_argument("--seed", type=int, default=11)
+    ap.add_argument("--stored-parts", default=None, help="the run's full-xgb parts folder (default <work>/models/full-xgb/parts)")
     ap.add_argument("--folds", type=int, nargs="*", default=None)
     ap.add_argument("--interaction-rows", type=int, default=30000)
     ap.add_argument("--batch", type=int, default=1500)
@@ -139,7 +140,7 @@ def main() -> int:
         te = rows["test"]
         dte = xgb.DMatrix(data.x[te], nthread=threads)
         score = bst.predict(dte).astype(np.float32)
-        stored = work / "models" / "full-xgb" / "parts" / f"cv_f{k}_s{args.seed}.npy"
+        stored = Path(args.stored_parts or work / "models" / "full-xgb" / "parts") / f"cv_f{k}_s{args.seed}.npy"
         if stored.exists():
             ref = np.load(stored, mmap_mode="r")
             repro[f"fold{k}"] = {"max_abs_diff": float(np.max(np.abs(score - ref))),
