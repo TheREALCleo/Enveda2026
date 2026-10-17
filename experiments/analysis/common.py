@@ -28,7 +28,8 @@ FAMILIES = ("f1_qa", "f2_qc", "f3_cs", "f3_cf", "f4_pm", "f5_pl")
 FAMILY_LABEL = {"f1_qa": "F1 acquisition", "f2_qc": "F2 fragment chemistry", "f3_cs": "F3 candidate descriptors",
                 "f3_cf": "F3 in-silico fragmentation", "f4_pm": "F4 precursor and consistency",
                 "f5_pl": "F5 library"}
-PREFIX_FAMILY = {"qa_": "f1_qa", "qc_": "f2_qc", "cs_": "f3_cs", "cf_": "f3_cf", "pm_": "f4_pm", "pl_": "f5_pl"}
+PREFIX_FAMILY = {"qa_": "f1_qa", "qc_": "f2_qc", "cs_": "f3_cs", "cf_": "f3_cf", "pm_": "f4_pm", "pl_": "f5_pl",
+                 "ae_": "f1_qa_v2", "cl_": "f2_qc_v2"}
 
 
 class Work:

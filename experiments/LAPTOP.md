@@ -94,7 +94,18 @@ Each replacement group ships `features\<group>_v2\laptop_build.py`. It writes on
 & $py -I features\f2_qc_v2\laptop_build.py --work data\experiments\largepool --workers 20
 ```
 
-Runtimes, memory and any extra preparation step are in each group's report: [features/f1_qa_v2](../features/f1_qa_v2) and [features/f2_qc_v2](../features/f2_qc_v2). This section is updated when the reports arrive.
+Each group's report has the details: [features/f1_qa_v2/REPORT.md](../features/f1_qa_v2/REPORT.md) and [features/f2_qc_v2/REPORT.md](../features/f2_qc_v2/REPORT.md).
+
+**F1 replacement (`ae_`, 4 columns).**
+
+- **Main run, first call.** It fits the outcome tables on all of `train.parquet` (about 1.7 M spectra, min(workers, 12) processes): 5 to 9 min, about 13 GB across the fit workers, 0.7 GB of tables in `$main\extra\f1_qa_v2_tables`. This step is not resumable [guess]. It then builds the features: 4 to 6 min on 20 workers plus about 1.5 min of loading, about 160 MB per worker, about 50 MB of output; resumable [guess].
+- **Larger-pool run.** Reuse the main tables, so only the feature step runs:
+  ```powershell
+  & $py -I features\f1_qa_v2\laptop_build.py --work data\experiments\largepool --workers 20 --tables "$main\extra\f1_qa_v2_tables"
+  ```
+- **Smoke-tested on this machine:** 1.9 to 2.7 CPU ms per row, worker peak 143 to 163 MB, parts matching their chunks [measured].
+
+**F2 replacement (`cl_`).** To be filled in from its report.
 
 ### Step 6
 
