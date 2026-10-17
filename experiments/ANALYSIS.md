@@ -285,3 +285,29 @@ np_dev (200, tuned-on) misses most among shikimates and phenylpropanoids (47%) a
 - F1 and F2 go to Part 2 as useless, F1 with the add-one caveat. Each replacement must beat its old family on NP-45 in add-one and remove-one on the laptop, with the fixed harness. Because of the joint result, it must also be compared with removing F1 and F2 together.
 - With an NP-45 detectable effect of about 0.03 to 0.05, the laptop comparisons can confirm only a large gain. A smaller real gain will read "unclear". The larger-pool re-score asked for in the stopping rule is the second line of evidence. The development-sample natural products (np_dev, flagged as upper bounds) are the third.
 - Two open issues touch these results and are not resolved here ([OPEN_ISSUES.md](../OPEN_ISSUES.md)): the shortage of clean natural products (item 2), and the two NIST-traced constants in F5 (item 1). This analysis adds a third finding the owner may want to record there: class-2 pools let candidate priors find E180 truths without spectra, and COCONUT membership is a negative label in training and a positive one in natural-product scoring.
+
+## Part 2: replacement groups (2026-10-17)
+
+One subagent per useless family, each briefed with Part 1's findings for its family. Each built a pair-level group in its own directory and handed back a report, which the main session checked and filed. Neither old family is deleted or retired. Every number below is [measured] on this machine at smoke scale (CPU, one seed, subsamples) unless marked; the laptop swap test ([LAPTOP.md](LAPTOP.md), steps 5 and 6) is the measurement the owner's stopping rule asks for.
+
+| | F1 replacement `f1_qa_v2` (`ae_`, 4 columns) | F2 replacement `f2_qc_v2` (`cl_`, 5 columns) |
+| --- | --- | --- |
+| Idea | learnt bond-cleavage likelihood ratio: how often each bond type's fragments appear (absent, weak, strong) when the structure is right, against a same-formula wrong isomer on the same spectrum; conditioned on energy band and ion class | learnt fragment-ion model: P(an ion from this cut is observed) = chemistry-blind null × a chemistry odds ratio learnt by XGBoost; F2's loss and ion dictionary learnt instead of written |
+| Within-pool AUC against same-formula decoys, np_dev (design) | `ae_llr` 0.782 | `cl_expl` 0.834, `cl_llr` 0.719 |
+| Same, NP-45 (one look each) | `ae_llr` 0.807 | `cl_expl` 0.813, `cl_llr` 0.725 |
+| Reference: `cf_sc_metfrag_d1` (best F3-cf column) | np_dev 0.804; NP-45 0.800 | |
+| Add-one: base + NEW minus base + OLD, NP-45 | +0.334 (0.229 to 0.443) | +0.355 (0.251 to 0.464) |
+| In place of the old family, next to everything else, NP-45 class2 | +0.009 (−0.046 to +0.064) vs full − F1 | +0.024 (−0.031 to +0.082) vs full − F2; class1_strict −0.034 (−0.078 to −0.001) |
+| Joint (both families out, new in), np_dev | not run | −0.016 (−0.046 to +0.013) |
+| Cost per pair | 3.5 to 3.9 ms | 5.1 to 6.3 ms |
+| Laptop prerequisites | outcome tables from all of `train.parquet` (5 to 9 min [guess]) | six fold models plus one inference model, 120,000 structures (20 to 30 min [guess]) |
+| Licences | RDKit, numpy, pandas, pyarrow; no external data or models | the same plus XGBoost (Apache-2.0) and scikit-learn (BSD-3); no external data or models |
+| Report | [features/f1_qa_v2/REPORT.md](../features/f1_qa_v2/REPORT.md) | [features/f2_qc_v2/REPORT.md](../features/f2_qc_v2/REPORT.md) |
+
+What this suggests for the laptop run [guess, from the smoke numbers]:
+
+- **Add-one.** Both groups should pass by a wide margin. That is expected for any pair-level spectral family over 12 mass features, so it is a weak test.
+- **Remove-one.** Both are likely to read "unclear". The smoke point estimates (+0.01 and +0.02) are below the 0.03 to 0.05 that 45 molecules can detect. Next to F3-cf and F5 the new groups add little, which is consistent with their within-pool rank correlations with F3-cf: 0.5 to 0.6 for `ae_`, 0.12 to 0.17 for `cl_llr` but 0.75 for `cl_expl`.
+- **Joint test.** Neither group is molecule-level context. If the joint dependency of F1 and F2 is that context, removing both old families may still cost something; F2's one-seed joint check was negative.
+
+Why F4's interface features (`pm_ev_`) were weak, measured by the F2 subagent: they record that a group is present, and in the misses the truth and its competitor carry the same groups. In the 72 np_dev misses the truth and its top competitor differ on any per-chemistry column in at most 6% of pairs.

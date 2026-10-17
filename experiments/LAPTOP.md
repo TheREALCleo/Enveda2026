@@ -24,7 +24,7 @@ $main = "data\experiments\main"
 | 2 | Rerun the full model, evaluation and ablation on the fixed harness, then apply the pre-registered rule | see [Step 2](#step-2) | 5 to 8 h [guess] | as the 2026-10-15 run |
 | 3 | SHAP and SHAP interactions of the 2026-10-15 full model | see [Step 3](#step-3) | 20 to 60 min [guess] | about 9 GB; under 200 MB |
 | 4 | Larger pools for the natural-product molecules | see [Step 4](#step-4) | 45 to 60 min [guess] | as the main run's features stage; 4.6 GB library plus about 0.3 GB |
-| 5 | Build the replacement groups on the main and the larger pools | see [Step 5](#step-5) | see the groups' reports | |
+| 5 | Build the replacement groups on the main and the larger pools | see [Step 5](#step-5) | F1: 10 to 15 min; F2: 30 to 45 min; both larger-pool runs a few minutes [guess] | F1 table fit about 13 GB, F2 model fit about 10 GB; about 1 GB of tables and models, 0.1 GB of features |
 | 6 | The swap test: do the new groups beat the old ones? | see [Step 6](#step-6) | 2 to 2.5 h for both groups [guess] | about 10 GB; under 300 MB |
 
 Steps 2 and 3 do not depend on each other, and neither depends on steps 4 to 6. All of them use the GPU, so run them one after another, not side by side.
@@ -105,7 +105,17 @@ Each group's report has the details: [features/f1_qa_v2/REPORT.md](../features/f
   ```
 - **Smoke-tested on this machine:** 1.9 to 2.7 CPU ms per row, worker peak 143 to 163 MB, parts matching their chunks [measured].
 
-**F2 replacement (`cl_`).** To be filled in from its report.
+**F2 replacement (`cl_`, 5 columns).**
+
+- **Main run, first call.** It fits one fragment-ion model per harness fold, leaving out that fold's truths, plus an `all` model for inference. The fit uses 120,000 training structures: 20 to 30 min, about 10 GB peak, into `$main\extra\f2_qc_v2_models`; resumable per model [guess]. It then builds the features: 1.37 M distinct pairs at about 6 CPU ms each, 7 to 10 min on 20 workers, about 0.5 GB per worker, about 58 MB of output. It verifies every part at the end [guess].
+- **Larger-pool run.** Reuse the main fold models (valid because `large_pool_prep.py` copies the main split):
+  ```powershell
+  & $py -I features\f2_qc_v2\laptop_build.py --work data\experiments\largepool --workers 20 --models "$main\extra\f2_qc_v2_models"
+  ```
+  About 15 CPU-minutes [guess].
+- **Smoke-tested on this machine:** 5.1 to 6.3 CPU ms per distinct pair, worker peak 437 to 515 MB, parts matching their chunks [measured].
+
+**Toy integration test** [measured]: both builders, then `swap_test.py`, end to end on the toy run in 73 s, every experiment trained.
 
 ### Step 6
 
