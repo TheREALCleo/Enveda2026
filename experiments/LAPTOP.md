@@ -46,12 +46,15 @@ Step 3 reads the old full model's stored parts from the renamed folder (`--store
 ```powershell
 & $py -m experiments train
 & $py -m experiments evaluate
+& $py -m experiments train --dev-sample train_only --name full-xgb-trainonly
+& $py -m experiments evaluate --compare full-xgb-trainonly full-xgb
 & $py -m experiments ablate --plan
 & $py -m experiments ablate
 & $py -I experiments\analysis\contrib.py --work $main --out "$main\analysis_fixed"
 ```
 
 - **Train.** The 2026-10-15 train took 22 min; expect about the same.
+- **Development-sample mode.** The second `train` and `evaluate` measure what `score_flagged` costs the clean natural-product numbers against `train_only` ([OPEN_ISSUES.md](../OPEN_ISSUES.md), issue 2; README step 10a). 25 more fits, about as long as the first train; nothing is rebuilt. Send me `eval\compare__full-xgb-trainonly__vs__full-xgb.csv`; it holds no structures.
 - **Ablate.** `ablate --plan` prints a measured projection; trust it over this table. The 2026-10-15 ablate took 2.5 h, but most of its add-one and cumulative fits stopped after one round. With the fix they train for hundreds of rounds, so expect 5 to 7 h [guess].
 - **Check.** Any fit that stops within two rounds now logs `WARNING`. A few such warnings on genuinely weak sets are possible. Many of them mean something is wrong: stop and report.
 - **Result.** `contrib.py` applies the pre-registered rule to the fixed run, and its `labels.csv` settles whether F1 is useless or redundant. Send me `analysis_fixed\contrib.csv`, `labels.csv` and `mde.csv`; they hold no structures.

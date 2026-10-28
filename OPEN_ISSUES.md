@@ -29,7 +29,7 @@ The sourcing check behind this table is in [features/LOOSE_ENDS.md](features/LOO
 
 ## 2. Few clean natural-product molecules are left for validation
 
-**Status:** open. The owner chose on 2026-10-12 to keep it open.
+**Status:** open. The owner chose on 2026-10-12 to keep it open. On 2026-10-28 the owner chose option 3: measure the difference first. The measurement is part of step 2 in [experiments/LAPTOP.md](experiments/LAPTOP.md); the mode decision waits for its result.
 
 **Why it matters.** The hidden test is natural-product-like. Training has 250 timsTOF natural-product structures, 245 of them usable as queries, and 200 of those are in the 400-molecule development sample that the feature families used to choose matching settings and prune features. Only 45 usable natural-product structures have never been looked at. With 45 molecules most natural-product comparisons cannot reach a verdict.
 
