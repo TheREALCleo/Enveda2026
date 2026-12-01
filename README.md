@@ -4,6 +4,35 @@ Workspace for [Enveda CASMI 2026 — Molecule ID From Mass Spectra](https://www.
 
 This repository provides competition and data references and a data snapshot manifest. No predictive model or scored baseline is implemented. The supplied starter notebook reportedly scores 0.00 and was used only to document input and output interfaces.
 
+## Start here
+
+New to this project? Read the files in this order.
+
+| Step | File | What you learn | When to read it |
+| --- | --- | --- | --- |
+| 1 | This README | What the repository holds. | First. |
+| 2 | [docs/dataset-guide.html](docs/dataset-guide.html) | The task and the data, in plain words. Start with sections 1 to 4: the task, the files, how a spectrum is made, and what one row is. | Before you write any code. |
+| 3 | [docs/dataset-eda.html](docs/dataset-eda.html) | Charts of the data. Read the "In short" box and section 9 first. | After the guide. |
+| 4 | [competition.md](competition.md) | The official rules: how the score works, the submission format, and the deadlines. | Before you plan a model. |
+| 5 | [AGENTS.md](AGENTS.md) | The rules for working here: keep the data out of git, do not use a submission without the owner, use RDKit 2026.03.3. | Before your first commit. |
+| 6 | [data.md](data.md) and [discussion.md](discussion.md) | Full details of the data, and ideas from other players. The ideas are not tested. | When you need a detail. |
+
+Skip [data-manifest.json](data-manifest.json) unless you must check a downloaded file.
+
+GitHub shows HTML files as code, not as pages. To read the two pages in `docs/`, download them (or clone the repository) and open them in a web browser. Keep both files in the same folder, because they link to each other.
+
+### Then do this
+
+These steps come from section 14 of the dataset guide.
+
+1. Download the competition files into `data/raw/`. Git ignores this folder. Never commit the data.
+2. Load the columns of `train.parquet` that hold one value per row. Check that you get 2,539,608 rows.
+3. Calculate the [official metric key](competition.md#official-metric-implementation) for each different SMILES. Use it as the structure ID.
+4. Split the data by metric key, so that no structure is in both the training part and the validation part. Make the validation part look like the test: timsTOF rows, the ten test adducts, and natural-product-like structures.
+5. Write one peak-cleaning function. Use the same function for training and for prediction.
+6. Write the submission code against the placeholder `test.parquet`. Read the molecule IDs from the file. Do not type them into the code.
+7. Score the validation part with MRR@25 for each molecule, not for each spectrum.
+
 ## Contents
 
 | File | Purpose |
@@ -14,6 +43,8 @@ This repository provides competition and data references and a data snapshot man
 | [data.md](data.md) | File schemas, library provenance, hidden-test description, licences, curation caveats, and notebook interfaces. |
 | [data-manifest.json](data-manifest.json) | Observed file sizes, hashes, schemas, and descriptive counts. |
 | [discussion.md](discussion.md) | Attributed participant observations; not official rules or reproduced results. |
+| [docs/dataset-guide.html](docs/dataset-guide.html) | Plain-language guide to the files, rows and columns of the competition data. Holds a few example rows; do not publish it. |
+| [docs/dataset-eda.html](docs/dataset-eda.html) | Charts of the training data and the placeholder test file. |
 | [.gitignore](.gitignore) | Excludes data, credentials, environments, model weights, and generated artifacts. |
 | [.gitattributes](.gitattributes) | Consistent text line endings. |
 
